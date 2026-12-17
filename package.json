@@ -1,7 +1,7 @@
 {
   "name": "relaysignet",
-  "version": "0.1.0",
-  "description": "Local privacy checks and a synthetic AI gateway receipt lab",
+  "version": "0.2.0",
+  "description": "Local private tasks, independent public prompts and an AI gateway receipt lab",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,6 +12,7 @@
     "start": "node bin/relaysignet.mjs serve",
     "demo": "node bin/relaysignet.mjs demo",
     "pool": "node bin/relaysignet.mjs pool",
+    "work-test": "node bin/relaysignet.mjs work-test",
     "test": "node --test",
     "check": "node scripts/check.mjs",
     "bench": "node bin/relaysignet.mjs bench",

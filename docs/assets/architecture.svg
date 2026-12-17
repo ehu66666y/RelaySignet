@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1160 514" width="1160" height="514">
   <title id="title">RelaySignet 隔离架构与当前实现</title>
-  <desc id="desc">真实文本到本机检查为止。合成请求用加密分帧模拟客户端、普通宿主、隔离程序和上游。模型与计费回执向客户端返回。真实硬件证明和账号授权尚未连接。</desc>
+  <desc id="desc">真实文本在本机处理。合成请求用加密分帧模拟客户端、普通宿主、隔离程序和上游。模型与计费回执向客户端返回。真实硬件证明和账号授权尚未连接。</desc>
   <defs>
     <style>
       text{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#203a34}
@@ -14,14 +14,14 @@
   </defs>
   <rect width="1160" height="514" rx="18" fill="#f3f5ee"/>
   <text x="36" y="48" class="title">请求路径与信任边界</text>
-  <text x="1120" y="46" text-anchor="end" class="s muted">RELAYSIGNET  /  0.1</text>
+  <text x="1120" y="46" text-anchor="end" class="s muted">RELAYSIGNET  /  0.2</text>
   <rect x="36" y="77" width="1088" height="67" rx="9" fill="#fffcf7" stroke="#dddcd2"/>
   <circle cx="65" cy="110" r="8" fill="#a9412d"/>
   <text x="87" y="117" class="t red">真实文本</text>
   <text x="230" y="117" class="m">本地检查</text><path d="M319 110h44" class="a" marker-end="url(#arrow)"/>
-  <text x="391" y="117" class="m">仅在设备上查看或加密保存</text>
+  <text x="391" y="117" class="m">生成、查阅、离线推理或加密保存</text>
   <g stroke="#aa3c27" stroke-width="2.5" fill="none"><circle cx="722" cy="110" r="11"/><path d="m714 118 16-16"/></g>
-  <text x="748" y="117" class="m red">没有生产信任根，外发在本机停止</text>
+  <text x="748" y="117" class="m red">私密原文不向站方转发</text>
   <text x="36" y="189" class="t">合成实验</text>
   <text x="152" y="188" class="m muted">同一设备上的软件模拟，展示目标架构中的数据流</text>
   <rect x="36" y="216" width="208" height="156" rx="11" fill="#143f39"/>

@@ -20,6 +20,10 @@
 
 | 来源 | 采用的思路 | 在本项目中的范围 |
 | --- | --- | --- |
+| [PAPILLON · NAACL 2025](https://aclanthology.org/2025.naacl-long.173/) | 把可以公开的工作与必须在本机完成的工作分开 | 没有复制模型或提示词。下载器完全不读私料，也不把基于原文生成的摘要交给站方。不沿用论文评测数字 |
+| [OWASP 提示注入防护](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) | 外来回答视作不可信数据，隔离工具与内容 | 模板严格检查、用户字段只填一遍、纯文本显示。系统指令由本地编写，站点只能选择已批准的步骤编号 |
+| [Microsoft SEAL](https://github.com/microsoft/SEAL#introduction) | 区分传输保密与对密文进行计算 | 没有实现全同态推理，不要求上游改造普通文本模型 |
+| [Ollama 兼容接口](https://docs.ollama.com/api/openai-compatibility)与 [Node.js HTTP](https://nodejs.org/docs/latest-v24.x/api/http.html) | 只需本机文本对话接口，单次连接独立处理 | 本机端口由用户明确指定，未打包或实测 Ollama 和任何实际权重。兼容协议并不保证引擎离线 |
 | [Microsoft Presidio](https://github.com/microsoft/presidio) | 检测候选位置和变换文本分别处理，保留人工复核 | 自编本地规则与区间合并，没有引入 NLP 模型或 Presidio 运行库 |
 | [Confidential Containers Trustee](https://github.com/confidential-containers/trustee) | 把证据验证、策略判断和受控能力释放分开 | 仅模拟签名和固定策略，无真实硬件密钥分发 |
 | [AWS Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html) | 独立随机挑战、度量和本次通信公钥关联 | 采用本机模拟证据格式，无 AWS 证书认证能力 |

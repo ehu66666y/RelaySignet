@@ -275,4 +275,102 @@ dialog .iconbtn { margin-right: -7px }
   nav a { font-size: 11px; letter-spacing: -.25px }
   .pool-choices button { font-size: 12px }
 }
+.route .continue { display: flex; color: #e4f2e7; border-color: #71948c; margin-top: 17px }
+.route .continue:hover { background: #23534b }
+.work-path {
+  display: grid; grid-template-columns: auto minmax(35px, 80px) auto 1fr;
+  align-items: center; gap: 28px; padding: 22px 28px;
+  background: var(--pine); color: #fffaf0; border-radius: 12px;
+}
+.work-stage { display: flex; gap: 15px; align-items: center }
+.work-stage svg, .one-way svg {
+  width: 45px; fill: none; stroke: #b0ddc6; stroke-width: 1.45;
+  stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+}
+.one-way svg { display: block; width: 100%; stroke: #85b5a4 }
+.work-path strong { font-size: 17px; font-weight: 600 }
+.work-path span { display: block; color: #c9dfd6; font-size: 13px }
+.work-measure { justify-self: end; text-align: right; border-left: 1px solid #436b62; padding-left: 30px }
+.work-measure strong { font-size: 19px; color: #f5cd9f }
+.work-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.work-nav #ask-open { padding-inline: 0; margin-top: 8px }
+#task-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin: 26px 0 18px }
+#task-tabs button { font-size: 15px; color: var(--muted); border-radius: 6px; font-weight: 550 }
+#task-tabs button:hover { background: #ecefe7; color: var(--green) }
+#task-tabs button[aria-pressed="true"] { color: var(--green); background: #dceae2 }
+.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch }
+.work-grid > * { min-width: 0; display: flex; flex-direction: column }
+.work-grid .work-head { min-height: 33px }
+#work-form, .work-result { padding: 22px 26px 25px }
+#task-explainer { font-size: 13px; margin: 7px 0 19px }
+#work-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 21px }
+#work-fields .span { grid-column: 1 / -1 }
+#work-fields label { min-width: 0 }
+#work-fields input, #work-fields textarea, #kit-dialog textarea {
+  display: block; font-size: 15px; font-weight: 440; width: 100%; margin-top: 6px;
+  border: 1px solid #cbd5cf; border-radius: 6px; background: #fff; padding: 9px 11px; resize: vertical;
+}
+#work-fields :is(input,textarea):focus { outline-width: 2px }
+.work-bottom { margin-top: auto }
+.work-result { background: #fffefa }
+#work-output {
+  white-space: pre-wrap; margin-block: 14px 20px; padding: 18px 0;
+  border-top: 1px solid var(--line); overflow-wrap: anywhere; font-size: 16px; line-height: 2;
+  font-variant-numeric: tabular-nums; min-height: 175px; max-height: 430px; overflow-y: auto;
+}
+#work-output.empty { color: var(--muted); font-size: 14px }
+.work-info { margin-top: auto }
+.work-info details { padding-top: 12px; border-top: 1px solid var(--line); margin-top: 14px; font-size: 14px }
+.work-info summary { cursor: pointer; color: var(--green) }
+#work-template { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; padding-top: 9px }
+.work-detail { display: flex; margin-top: 14px; justify-content: space-between; gap: 12px; align-items: center }
+.work-detail p, #work-notice, #kit-dialog p { font-size: 13px }
+#kit-dialog, #ask-dialog { width: min(92vw, 660px) }
+#ask-dialog p { font-size: 14px; margin-block: 12px }
+#ask-dialog textarea { background: white; border: 1px solid #cbd5cf; border-radius: 6px; width: 100%; resize: vertical; margin-block: 7px 12px; padding: 9px; display: block }
+#ask-result { margin-block: 16px; color: var(--green); overflow-wrap: anywhere }
+#ask-result p { color: var(--text); margin-block: 6px 12px; white-space: pre-wrap }
+#ask-dialog small { display: block }
+#kit-dialog p { margin-block: 13px; line-height: 1.8 }
+#kit-dialog textarea { font-size: 14px; margin-bottom: 13px; margin-top: 5px }
+#kit-dialog #kit-prompt { background: #f3f6ef }
+.pick-file { position: relative; color: var(--green); cursor: pointer; padding: 7px 0 }
+.pick-file:focus-within { outline: 2px solid var(--green) }
+.pick-file input[type=file] { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; margin: 0 }
+#chat-help code { display: block; margin-block: 14px; font-size: 13px; padding: 10px; background: var(--soft); overflow-wrap: anywhere }
+@media (max-width: 1040px) {
+  .bar { height: auto; flex-wrap: wrap; padding-top: 13px }
+  nav { order: 3; width: 100%; margin: 9px 0 0; height: 46px; gap: 22px }
+  nav a { font-size: 14px }
+  .work-path { padding: 19px; gap: 15px; grid-template-columns: auto 48px auto 1fr }
+  .work-stage { gap: 8px }
+  .work-stage svg { width: 36px }
+  .work-measure { padding-left: 14px }
+}
+@media (max-width: 865px) {
+  .work-grid { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .work-path { grid-template-columns: auto auto 1fr }
+  .one-way { display: none }
+  .work-stage svg { display: none }
+  #task-tabs { justify-content: space-between; width: 100% }
+  .work-nav { gap: 0; align-items: start; margin-bottom: 12px }
+  .work-nav #ask-open { margin-top: 0; padding-block: 3px }
+  #task-tabs button { padding-inline: 10px }
+}
+@media (max-width: 680px) {
+  nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 0 4px; height: auto; padding-bottom: 4px }
+  nav a { padding: 8px 1px; font-size: 13px; letter-spacing: 0 }
+  .work-path { grid-template-columns: 1fr 98px; padding: 16px; gap: 12px }
+  .work-measure { grid-column: 2; grid-row: 1/3; text-align: left; align-self: center }
+  .work-path span { font-size: 12px }
+  .work-stage strong { font-size: 15px }
+  #work-form, .work-result { padding: 14px 16px 18px }
+  #task-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 }
+  #task-tabs button { font-size: 14px; padding-inline: 0 }
+  #work-fields { gap: 11px }
+  .work-head { flex-wrap: wrap }
+  .work-detail { flex-direction: column; align-items: start; gap: 4px }
+  .work-bottom, #kit-dialog .row { flex-wrap: wrap; gap: 6px }
+  #kit-dialog, #ask-dialog { padding: 16px }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

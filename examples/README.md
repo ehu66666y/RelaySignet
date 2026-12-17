@@ -4,6 +4,18 @@
 
 所有文件使用虚构输入。仓库里没有私钥、订阅凭据或真实聊天。
 
+## 公开问题和本机报价
+
+[固定问题](public-request.json)交给中转。[通用回答](public-kit.json)可以导入本机工作台。[报价字段](private-quote.json)只进入本机处理。公开问题里的占位符是字段规格，与用户输入无关。
+
+在项目根目录用 PowerShell 7 运行以下命令。预期 36 件、单价 12.80 元、本机合计 460.80 元。该命令不联系任何站点。
+
+```powershell
+Get-Content -Raw -Encoding utf8 examples/private-quote.json | node bin/relaysignet.mjs work --task quote --kit examples/public-kit.json --show
+```
+
+另外运行 `node bin/relaysignet.mjs work-test` 可查看完整的[站方留存对照](../docs/private-work.md#evidence)。
+
 ## 展示名称相同，上游标识改变
 
 [回执](alias/receipt.json) · [核对文件](alias/checkpoint.json) · [脱敏摘要](alias/summary.json)

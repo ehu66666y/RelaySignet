@@ -13,6 +13,9 @@ node_modules/
 *.key
 *.log
 *.rsafe
+*.private.json
+*.kit.json
+/public.json
 *.receipt.json
 *.trust.json
 *.tsbuildinfo

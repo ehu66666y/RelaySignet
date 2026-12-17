@@ -1,0 +1,26 @@
+.wrap { max-width: 1060px }
+.chat-card, #engine, #destination { overflow-wrap: anywhere }
+.chat-head { padding-block: 16px; border-bottom: 1px solid var(--line) }
+#turns { min-height: 235px; max-height: 48vh; overflow-y: auto; overscroll-behavior: contain; padding: 22px 26px }
+#turns:empty::before { content: "本次会话还没有消息。"; color: var(--muted) }
+.turn { margin-bottom: 18px }
+.turn p { white-space: pre-wrap; color: var(--text); overflow-wrap: anywhere; unicode-bidi: plaintext }
+.turn small { display: block; margin-bottom: 4px; font-weight: 600; color: var(--green) }
+.turn.user small { color: var(--seal) }
+#dialogue { display: grid; gap: 14px; border-top: 1px solid var(--line); padding: 18px 24px }
+#trust { display: flex; align-items: start; gap: 8px; line-height: 1.55 }
+#confirm { flex: 0 0 auto; width: 17px; height: 17px; accent-color: var(--pine); margin-top: 2px }
+#prompt { width: 100%; border: 1px solid var(--line); padding: 12px; background: #fafbf7; resize: vertical; border-radius: 8px }
+#state { color: var(--seal); padding: 0 22px 18px }
+.route #destination { color: #fffaf0 }
+.route p:last-child { color: #c9dfd6; font-size: 14px }
+.bar { height: 76px; padding-block: 0 }
+#steps { margin: 0; padding-left: 21px; font-size: 14px }
+#steps li + li { margin-top: 8px }
+.fine { font-size: 13px }
+@media(max-width:600px) {
+  #turns, #dialogue { padding: 14px }
+  #counter { width: 100% }
+  .row { flex-wrap: wrap }
+  #turns { min-height: 128px; max-height: 38vh }
+}

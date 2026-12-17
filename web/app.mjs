@@ -8,10 +8,11 @@ import { benchmark } from '../src/lab/benchmark.mjs'
 import { cases, scenarios } from '../src/lab/corpus.mjs'
 import { runLab } from '../src/lab/run.mjs'
 import { initEditor } from './editor.mjs'
+import { initWork } from './work.mjs'
 import { $, blank, download, element, fillSelect, list, notify, refusal, renderBenchmark, renderReceipt } from './render.mjs'
 
 function navigate() {
-  const pages = ['check', 'pool', 'account', 'lab', 'verify']
+  const pages = ['check', 'work', 'pool', 'account', 'lab', 'verify']
   const hash = location.hash.slice(1)
   const current = pages.includes(hash) ? hash : 'check'
   for (const key of pages) {
@@ -226,6 +227,7 @@ for (const button of document.querySelectorAll('[data-close]')) button.onclick =
 window.addEventListener('hashchange', navigate)
 navigate()
 initEditor()
+initWork()
 initPool()
 initAccounts()
 initLab()

@@ -1,0 +1,11 @@
+{
+  "model": "synthetic-public",
+  "stream": false,
+  "messages": [
+    {
+      "role": "user",
+      "content": "为通用中文办公软件准备写作模板、分析顺序和常见问题的解答。没有用户资料，请勿索取示例或补写事实。\n仅输出一个 JSON 对象，须包含以下全部八个键。前六个值是简洁自然的中文模板，plan 和 answers 均为字符串数组。\n每个模板内列出的双花括号占位符都须原样出现一次。不要写其他占位符。占位符之外只用汉字、中文标点、空格和换行。禁用链接、数字、代码、额外说明。\ndelivery 物流确认短信，含 {{NAME}} 收件人、{{PHONE}} 电话、{{ADDRESS}} 地址、{{NOTE}} 备注。\nupdate 日程变更通知，含 {{TO}} 称呼、{{SUBJECT}} 事项、{{WHEN}} 时间、{{NEXT}} 后续安排。\nmeeting 会议纪要，含 {{DECISIONS}} 决策、{{ACTIONS}} 行动、{{RISKS}} 风险、{{OTHER}} 其他记录。各节换行。\ndigest 文档摘要，含 {{POINTS}} 摘录和 {{QUESTIONS}} 待确认问题。各节换行。\nquote 人民币报价，含 {{CLIENT}} 客户、{{ITEM}} 品名、{{COUNT}} 数量、{{PRICE}} 单价和 {{TOTAL}} 合计。金额已带单位。\ntrace 错误排查简报，含 {{GROUPS}} 分类统计、{{FIRST}} 首条线索、{{TIPS}} 复核建议。各节换行。\nplan 从 goal 明确目标、evidence 核实依据、options 比较选项、example 举例、check 自检中为一般问题选择三到五项并排序。使用英文代号，每项至多一次。\nanswers 按下列顺序把六题全部答完。每个元素只写一条独立答案，给出具体可执行的建议，三十至八十字。只含汉字、中文标点及空格，不要编号、标签、换行或链接。\n请求超时 ETIMEDOUT 时，怎样区分连接慢与处理慢？\n出现 HTTP 429 时，怎样判断限流原因并避免重试风暴？\n出现 ENOENT 时，怎样排查文件路径？\n报价与实际扣款有差额，怎样逐项复算？\n交付延期时，如何告知客户并说明补救措施？\n会议纪要怎样区分正式决策和待确认事项？"
+    }
+  ],
+  "max_tokens": 3072
+}

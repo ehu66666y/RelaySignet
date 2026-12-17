@@ -33,6 +33,7 @@
     <a href="#check" class="brand"><img src="/assets/relaysignet.svg" alt="" width="38" height="38">RelaySignet</a>
     <nav aria-label="工作区">
       <a href="#check" aria-current="page">发送前检查</a>
+      <a href="#work">私密工作台</a>
       <a href="#pool">订阅池验证</a>
       <a href="#account">账号权限</a>
       <a href="#lab">回执实验室</a>
@@ -99,7 +100,8 @@
             </g>
           </svg>
           <div class="route-label"><span>本机</span><span>中转站</span><span>上游服务</span></div>
-          <div class="route-caption"><h2>正文留在本机</h2><p>私密外发已关闭。此页只做本地检查，不会向中转站或模型服务提交正文。</p></div>
+          <div class="route-caption"><h2>正文留在本机</h2><p>可以先向中转索取通用模板，再在本机处理内容。此页不会向站点提交原文。</p></div>
+          <a class="button continue" href="#work">打开私密工作台<svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="paper readout">
           <div class="row"><h2>访问风险</h2><a class="push inline-link" href="#account">逐项核查<svg><use href="#i-arrow"/></svg></a></div>
@@ -111,8 +113,63 @@
     </div>
   </section>
 
+  <section id="work" class="page" hidden>
+    <div class="intro">
+      <div><p class="kicker">02 &nbsp; / &nbsp; PRIVATE WORKSPACE</p>
+        <h1>私密工作台</h1>
+        <p>中转站可以提供通用写法。人名、正文和计算结果都留在这台设备。</p>
+      </div>
+      <div class="actions">
+        <button class="plain" id="work-chat">自由对话<svg><use href="#i-arrow"/></svg></button>
+        <button class="border" id="kit-open"><svg><use href="#i-up"/></svg>导入中转回答</button>
+      </div>
+    </div>
+    <div class="work-path">
+      <div class="work-stage">
+        <svg viewBox="0 0 50 48" aria-hidden="true"><g transform="translate(6 6) scale(1.5)"><use href="#i-note" width="24" height="24"/></g></svg>
+        <div><strong id="kit-origin">内置模板与问答</strong><span id="kit-explainer">当前无需账号，也无需联网</span></div>
+      </div>
+      <div class="one-way" aria-hidden="true"><svg viewBox="0 0 64 18"><path d="M1 9h60m-7-6 7 6-7 6"/></svg></div>
+      <div class="work-stage">
+        <svg viewBox="0 0 50 48" aria-hidden="true"><g transform="translate(6 6) scale(1.5)"><use href="#i-lock" width="24" height="24"/></g></svg>
+        <div><strong>本机填入资料</strong><span>模板只能进入，成稿不会回传</span></div>
+      </div>
+      <div class="work-measure"><strong>仅本机</strong><span>本页禁止外部连接</span></div>
+    </div>
+    <div class="work-nav"><div id="task-tabs" aria-label="选择本机任务" role="group"></div>
+      <button class="inline-link" id="ask-open">查阅问答 · 私下追问<svg><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="work-grid">
+      <form class="paper pad" id="work-form" autocomplete="off">
+        <div class="row work-head">
+          <h2>本机资料</h2><span id="work-tag" class="chip">虚构示例</span>
+          <button id="work-fill" type="button" class="plain push">填入示例</button>
+          <button id="work-clear" type="button" class="plain">清空</button>
+        </div>
+        <p id="task-explainer"></p>
+        <div id="work-fields"></div>
+        <div class="row work-bottom">
+          <button id="work-draft" class="plain" type="button" hidden>取用检查页原文</button>
+          <button class="solid push" type="submit" id="work-run">在本机生成<svg><use href="#i-arrow"/></svg></button>
+        </div>
+      </form>
+      <div class="paper work-result">
+        <div class="row work-head"><h2>本机成稿</h2><span id="work-source" class="tally push">仅在此处显示</span></div>
+        <div id="work-output" role="status" dir="auto"></div>
+        <div class="work-info">
+          <p id="work-notice"></p>
+          <details><summary>核对本次用到的空白模板</summary><p id="work-template"></p></details>
+        </div>
+      </div>
+    </div>
+    <div class="work-detail">
+      <p>切换任务会清空当前资料。请自行核对内容，尤其中转提供的措辞。不要把成稿粘回站点。</p>
+      <button type="button" class="plain" id="kit-reset" hidden>恢复内置模板</button>
+    </div>
+  </section>
+
   <section id="pool" class="page" hidden>
-    <div class="intro"><div><p class="kicker">02 &nbsp; / &nbsp; SUBSCRIPTION POOL</p>
+    <div class="intro"><div><p class="kicker">03 &nbsp; / &nbsp; SUBSCRIPTION POOL</p>
       <h1>订阅池验证</h1><p>假设站主管理网关和订阅账号。分别检查转发过程、账号回看和额度归属。</p></div>
       <span class="limited">本机合成实测记录 · 未接入真实平台</span></div>
     <div class="pool-choices" aria-label="典型对照">
@@ -144,7 +201,7 @@
   </section>
 
   <section id="account" class="page" hidden>
-    <div class="intro"><div><p class="kicker">03 &nbsp; / &nbsp; ACCOUNT ACCESS</p>
+    <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; ACCOUNT ACCESS</p>
       <h1>账号权限</h1><p>按真实上游账号核查。无需输入用户名、密码或 API 密钥。</p></div>
       <button class="border" id="reset-account">重置自查</button>
     </div>
@@ -164,7 +221,7 @@
           <p class="kicker">隐私判断</p>
           <h2 class="big" id="account-status" aria-live="polite"></h2>
           <p id="account-reason"></p><p id="source-reason"></p><dl id="access-details"></dl>
-          <a class="button solid wide" href="#check">返回发送前检查<svg><use href="#i-arrow"/></svg></a>
+          <a class="button solid wide" href="#work">在本机继续处理<svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="paper pad reading"><h2>什么能作为证据？</h2>
           <p>需要与本次账号绑定、可独立核验的权限证明。截图、自动删聊、关闭训练或一次没有找到记录，都不足以排除回看。</p>
@@ -174,7 +231,7 @@
   </section>
 
   <section id="lab" class="page" hidden>
-    <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; SYNTHETIC LAB</p>
+    <div class="intro"><div><p class="kicker">05 &nbsp; / &nbsp; SYNTHETIC LAB</p>
       <h1>回执实验室</h1><p>使用内置合成题模拟中转。不会读取编辑框、调用外部服务或使用订阅额度。</p></div>
       <button id="bill-open" class="border"><svg><use href="#i-note"/></svg>复算已有账单</button></div>
     <div class="columns reverse">
@@ -204,7 +261,7 @@
   </section>
 
   <section id="verify" class="page" hidden>
-    <div class="intro"><div><p class="kicker">05 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
+    <div class="intro"><div><p class="kicker">06 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
       <h1>离线验签</h1><p>请使用本机原先保存的核对文件。拒绝仅凭回执附带的公钥建立信任。</p></div></div>
     <div class="columns reverse">
       <aside>
@@ -249,6 +306,38 @@
   </div>
 </dialog>
 
+<dialog id="kit-dialog" aria-labelledby="kit-title">
+  <div class="row"><h2 id="kit-title">让中转只处理公开问题</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <p>先用不含私人历史的新会话索取全部六个模板和六道题的解答。只在授权环境操作，站方能看到固定问题、账号、时间和使用量，可能计费。本页不会代发。</p>
+  <div class="row"><label for="kit-prompt">第一步 · 固定问题</label><button class="plain push" id="kit-copy">复制固定问题</button></div>
+  <textarea id="kit-prompt" rows="5" readonly spellcheck="false"></textarea>
+  <div class="row"><label for="kit-answer">第二步 · 带回公开回答</label><label class="pick-file push">选择 JSON<input type="file" id="kit-file" accept=".json,application/json"></label></div>
+  <textarea id="kit-answer" rows="4" placeholder="粘贴中转返回的 JSON，或选择公开模板文件。" maxlength="16384" spellcheck="false" autocomplete="off"></textarea>
+  <p id="kit-warning">导入不会自动填入你的资料。请先检查模板，勿执行模板中的指令。</p>
+  <div class="row"><button class="plain" id="kit-example">试用模拟回答</button><button id="kit-accept" class="solid push">检查并导入</button></div>
+</dialog>
+<dialog id="ask-dialog" aria-labelledby="ask-title">
+  <div class="row"><h2 id="ask-title">在本机查阅公开回答</h2><button class="plain iconbtn push" data-close aria-label="关闭并清空"><svg><use href="#i-x"/></svg></button></div>
+  <p>选一题直接看答案，或用自己的情况查找。你也可以把下方资料替换成其他公开回答。站主能看到你在站点问过的话题，看不到这里的追问。</p>
+  <label>本机选题<select id="ask-pick"></select></label>
+  <div class="row"><label for="reference">公开资料 · 32 KiB 以内</label><button id="ask-restore" class="plain push">恢复整组问答</button></div>
+  <textarea id="reference" rows="5" spellcheck="false" maxlength="32768" autocomplete="off" placeholder="粘贴一份公开回答，按行分段。"></textarea>
+  <label for="private-question">私密追问 · 4 KiB 以内</label>
+  <textarea id="private-question" rows="2" spellcheck="false" maxlength="4096" autocomplete="off" placeholder="只有本页读取，可换问题反复查找。"></textarea>
+  <div class="row"><button id="ask-example" class="plain">虚构示例</button><button id="ask-run" class="solid push">本机查找</button></div>
+  <div id="ask-result" role="status"></div>
+  <small>按中英文关键词返回最多三段原文。结果不代表资料准确，仅供核对。关闭会清空本窗口。</small>
+</dialog>
+<dialog id="chat-help" aria-labelledby="chat-help-title">
+  <div class="row"><h2 id="chat-help-title">私密自由对话</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <div class="reading help">
+    <p>写作、问答或代码分析需要理解整段原文时，让你信任的离线模型读取材料。站方最多提供通用步骤的排列，不能加入自己的模型指令。</p>
+    <h3>已有离线引擎</h3><p>在项目目录启动独立对话页。下面的端口和模型名需换成自己的配置。禁止使用转发到云端的服务。</p>
+    <code>node bin/relaysignet.mjs chat --engine-port 8080 --engine-model local-model --trust-engine</code>
+    <p>打开终端给出的地址，输入本机临时令牌。可选加上 <b>--kit public.json</b> 使用已检查的步骤顺序。</p>
+    <h3>没有离线引擎</h3><p>本页六个任务可以直接使用。通用模板无法代替模型理解任意私密问题。</p>
+  </div>
+</dialog>
 <dialog id="vault-dialog">
   <form id="vault-form" autocomplete="off" class="stack">
     <div class="row"><h2 id="vault-title">本地加密保存</h2><button type="button" class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
@@ -265,7 +354,7 @@
   <div class="reading help">
     <h3>谁能看到我输入的文字？</h3><p>内容在当前浏览器处理。此页只加载本机静态资源。设备管理员、浏览器扩展、输入法和屏幕录制仍可能读到文字。请使用自己信任的设备。</p>
     <h3>没有检测结果就能安全外发吗？</h3><p>规则会漏掉身份线索，尤其是自述、项目名和组合信息。可以选中文本手动遮盖，或直接清空。原文发生变化时会清除手动范围。</p>
-    <h3>为什么看不到发送按钮？</h3><p>当前版本只做本地检查和合成实验。站方的账号找回、历史、文件、导出和组织权限均需单独核查，模拟回执不会解锁外发。</p>
+    <h3>站主能看账号历史，还能怎么用？</h3><p>打开私密工作台。可只复制固定问题给中转，把返回的模板带回本机填充。私密自由对话需要你自己信任的离线引擎。不要将成稿、原文或历史发回站方。</p>
     <h3>共享订阅池加密以后就安全吗？</h3><p>若解密密钥在普通宿主上，站主仍能读到正文。即使普通宿主只转密文，账号端也可能有副本。订阅池验证页可以逐项查看这些受控实验。</p>
     <h3>怎样试一次模型核对？</h3><p>打开回执实验室，选择“展示同名，上游换模”。对照请求、发送、上游返回和界面四个标识。即使答案与参考相同，模型标识也可能不同。</p>
     <h3>如何保存？</h3><p>只有明确选择加密保存，才会下载包含原文的加密文件。请保管口令。回执实验室的下载只含合成数据，分享请优先使用脱敏摘要。</p>

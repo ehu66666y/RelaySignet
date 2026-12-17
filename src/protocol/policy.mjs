@@ -3,7 +3,7 @@ import { verifySigned } from './crypto.mjs'
 
 export const LAB = 'synthetic-only'
 export const ROUTE = 'https://upstream.invalid/v1/responses'
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 export const REVISION = 1
 export const MODULES = fixed(['decrypt', 'translate-text', 'mock-upstream', 'parse-stream', 'sign-receipt'])
 export const PROFILE = fixed({
@@ -11,6 +11,8 @@ export const PROFILE = fixed({
   route: ROUTE, modules: MODULES, version: VERSION, mode: LAB, fallback: false,
   protocol: 'relaysignet.lab.v1', resources: { cpu: 2, memoryMiB: 512 }
 })
+// v0.1.0 receipts can be examined offline. Old packets cannot open a session.
+const archive = fixed({ ...PROFILE, version: '0.1.0' })
 
 export function inspectCapacity(machine) {
   exact(machine, ['isolation', 'attester', 'cpu', 'memoryMiB'])
@@ -21,7 +23,11 @@ export function inspectCapacity(machine) {
   return { slots: count, cpuPerSlot: cpu, memoryMiBPerSlot: memoryMiB }
 }
 
-export async function verifyPolicy(trust, envelope, at) {
+export function verifyPolicy(trust, envelope, at) {
+  return checkPolicy(trust, envelope, at, PROFILE)
+}
+
+async function checkPolicy(trust, envelope, at, expected) {
   integer(at)
   exact(trust, ['kind', 'root', 'minimumRevision', 'revokedVersions', 'revokedKeys'], 'TRUST_REQUIRED')
   insist(trust.kind === 'relaysignet.lab.trust.v1', 'TRUST_REQUIRED')
@@ -31,23 +37,32 @@ export async function verifyPolicy(trust, envelope, at) {
   insist(!trust.revokedKeys.includes(trust.root), 'REVOKED')
   const policy = await verifySigned(trust.root, 'policy', envelope, 'POLICY_SIGNATURE')
   exact(policy, ['profile', 'revision', 'validFrom', 'validTo', 'attester', 'ledger', 'revoked'])
-  insist(canonical(policy.profile) === canonical(PROFILE), 'POLICY_MISMATCH')
+  insist(canonical(policy.profile) === canonical(expected), 'POLICY_MISMATCH')
   insist(integer(policy.revision) >= trust.minimumRevision, 'POLICY_ROLLBACK')
   insist(integer(policy.validFrom) <= at && at < integer(policy.validTo) &&
     policy.validTo - policy.validFrom <= 86400000, 'POLICY_EXPIRED')
   un64(policy.attester, 32)
   un64(policy.ledger, 32)
   insist(new Set([trust.root, policy.attester, policy.ledger]).size === 3)
-  insist(Array.isArray(policy.revoked) && !policy.revoked.includes(VERSION) &&
-    !trust.revokedVersions.includes(VERSION) &&
+  insist(Array.isArray(policy.revoked) && !policy.revoked.includes(expected.version) &&
+    !trust.revokedVersions.includes(expected.version) &&
     !trust.revokedKeys.includes(policy.attester) && !trust.revokedKeys.includes(policy.ledger), 'REVOKED')
   return policy
 }
 
 // The client supplies its own challenge, key and expected ephemeral server key.
 // Never fill these expectations from the signed document under test.
-export async function verifySession(trust, release, evidence, hello, at) {
-  const policy = await verifyPolicy(trust, release, at)
+export function verifySession(trust, release, evidence, hello, at) {
+  return checkSession(trust, release, evidence, hello, at, PROFILE)
+}
+
+export function verifyReceiptSession(trust, release, evidence, hello, at) {
+  const expected = release?.body?.profile?.version === archive.version ? archive : PROFILE
+  return checkSession(trust, release, evidence, hello, at, expected)
+}
+
+async function checkSession(trust, release, evidence, hello, at, expected) {
+  const policy = await checkPolicy(trust, release, at, expected)
   exact(hello, ['challenge', 'clientKey', 'serverKey'])
   for (const value of Object.values(hello)) un64(value, 32)
   const body = await verifySigned(policy.attester, 'attestation', evidence, 'ATTESTATION_SIGNATURE')
@@ -59,7 +74,7 @@ export async function verifySession(trust, release, evidence, hello, at) {
     body.clientKey !== body.serverKey, 'KEY_BINDING')
   un64(body.signingKey, 32)
   insist(!trust.revokedKeys.includes(body.signingKey), 'REVOKED')
-  insist(body.measurement === await digest(PROFILE) &&
+  insist(body.measurement === await digest(expected) &&
     body.releaseDigest === await digest(release), 'MEASUREMENT_MISMATCH')
   insist(integer(body.issuedAt) <= at && at < integer(body.expiresAt) &&
     body.expiresAt - body.issuedAt <= 60000 && body.issuedAt >= policy.validFrom &&

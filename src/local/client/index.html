@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>私密对话 · RelaySignet</title>
+  <link rel="icon" href="/seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chat.css">
+  <script type="module" src="/chat.mjs"></script>
+</head>
+<body>
+  <header class="top"><div class="bar wrap">
+    <div class="brand"><img src="/seal.svg" alt="" width="38" height="38">RelaySignet</div>
+    <div class="status"><span class="led"></span>本机对话</div>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div><p class="kicker">PRIVATE CHAT &nbsp; / &nbsp; LOOPBACK</p>
+      <h1>私密对话</h1><p>原文和上下文只交给你指定的本机引擎。不会自动改用中转站。</p>
+    </div></div>
+    <div class="columns">
+      <section class="paper chat-card">
+        <form autocomplete="off" class="pad stack" id="login">
+          <h2>连接这台设备</h2>
+          <p>输入启动窗口显示的临时令牌。请勿填写中转站的密钥、订阅账号或密码。</p>
+          <label>本机临时令牌<input id="token" type="password" required maxlength="128" autocomplete="off" spellcheck="false"></label>
+          <button class="solid" type="submit">查看本机路径</button>
+        </form>
+        <div id="active" hidden>
+          <div class="row pad chat-head"><h2 id="engine"></h2><button id="clear" class="plain push">新对话</button></div>
+          <div id="turns" aria-live="polite" role="log"></div>
+          <form id="dialogue" autocomplete="off">
+            <label id="trust"><input type="checkbox" id="confirm">我确认这是可信的离线模型，已关闭云端转发、工具和远程记录。</label>
+            <textarea rows="4" maxlength="32768" id="prompt" aria-label="给本机模型的消息" placeholder="在这里提问。仅输入纯文本，Ctrl + Enter 提交。" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="row">
+              <small id="counter"></small>
+              <button class="plain push" id="lock" type="button">锁定并清空</button>
+              <button class="solid" id="send" type="submit" disabled>发送到本机</button>
+            </div>
+          </form>
+        </div>
+        <p role="status" id="state" hidden></p>
+      </section>
+      <aside>
+        <div class="route">
+          <p class="kicker">正文去向</p>
+          <p class="big" id="destination">尚未连接</p>
+          <p>本页由本机进程提供。回环地址不能证明引擎不会转发、缓存或记录对话。只使用自己信任的离线服务。</p>
+        </div>
+        <div class="paper pad stack">
+          <h2>推理步骤</h2>
+          <p id="plan-info">连接后可核对实际使用的本地步骤。</p>
+          <ol id="steps"></ol>
+          <small>公开方案仅能选择预先审过的步骤。外部自由文本不会进入模型指令。</small>
+        </div>
+        <p class="fine">仅作纯文本显示。页面刷新后会话清空，无法删除本地引擎可能保存的记录。</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

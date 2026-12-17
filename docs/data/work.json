@@ -1,0 +1,56 @@
+{
+  "version": "0.2.0",
+  "measuredUtc": "2026-12-17T01:58:17.193Z",
+  "runtime": "v24.19.0",
+  "kind": "rs-public-kit-audit.v1",
+  "hardwareProof": false,
+  "realSubscriptions": 0,
+  "externalCalls": 0,
+  "tls": "TLSv1.3",
+  "rawControlInHost": true,
+  "rawControlInExport": true,
+  "publicRequests": 12,
+  "uniqueRequestBodies": 1,
+  "uniqueHostViews": 1,
+  "uniqueAccountRecords": 1,
+  "publicRequestBytes": 2121,
+  "publicRequestSha256": "df105cf94c56d98636e428253d99a1388963cf681c962f379626e0a6d1cf718f",
+  "privateMarkers": 12,
+  "stationHits": 0,
+  "exportHits": 0,
+  "rows": [
+    {
+      "task": "delivery",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    },
+    {
+      "task": "update",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    },
+    {
+      "task": "meeting",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    },
+    {
+      "task": "digest",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    },
+    {
+      "task": "quote",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    },
+    {
+      "task": "trace",
+      "inputs": 2,
+      "distinctLocalResults": 2
+    }
+  ],
+  "offlineReplays": 12,
+  "localSelections": 6,
+  "kitDownloadsNeededForReuse": 0
+}

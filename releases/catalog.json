@@ -1,11 +1,22 @@
 {
   "format": "relaysignet.catalog.v1",
-  "latest": "0.1.0",
+  "latest": "0.2.0",
   "minimumLabRevision": 1,
   "productionRoots": [],
   "approvedProductionMeasurements": [],
   "revokedVersions": [],
   "versions": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-17",
+      "scope": "local-private-and-fixed-public-kit",
+      "protocol": "relaysignet.lab.v1",
+      "privateIngress": false,
+      "publicKit": "opt-in-constant-prompt",
+      "privateChat": "trusted-loopback-only",
+      "hardwareVerified": false,
+      "mpcTls": false
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-17",

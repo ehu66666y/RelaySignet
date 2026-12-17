@@ -35,10 +35,10 @@ def run(browser, url, tmp):
 
     def intercept(route):
         req = route.request
-        if not req.url.startswith(url + "/") or req.method != "GET" or urlparse(req.url).query:
+        if not req.url.startswith(url + "/") or req.method != "GET" or req.post_data or urlparse(req.url).query:
             foreign.append(req.method)
             return route.abort()
-        requests.append(urlparse(req.url).path)
+        requests.append((urlparse(req.url).path, req.resource_type))
         return route.continue_()
 
     page.route("**/*", intercept)
@@ -87,6 +87,82 @@ def run(browser, url, tmp):
     page.locator("#vault-submit").click()
     expect(draft).to_have_value(original)
     assert requests == after_load, "editor or vault unexpectedly requested a resource"
+
+    page.locator('nav a[href="#work"]').click()
+    expect(page.locator("#work-output")).to_contain_text("林知夏")
+    # Edge can re-request the fixed local favicon on a hash transition.
+    # Navigation may load only that specific GET, with no query or payload.
+    page.wait_for_load_state("networkidle")
+    assert all(r == ("/assets/relaysignet.svg", "other") for r in requests[len(after_load):])
+    before_work = list(requests)
+    check_layout(page)
+    private = "PRIVATE-WORK-ONLY {{PHONE}} <a href='https://example.invalid'>data</a>"
+    page.locator("#work-field-name").fill(private)
+    page.locator("#work-run").click()
+    expect(page.locator("#work-output")).to_contain_text(private)
+    expect(page.locator("#work-output a")).to_have_count(0)
+    page.locator("#kit-open").click()
+    public = page.locator("#kit-prompt").input_value()
+    assert public == json.loads((ROOT / "examples/public-request.json").read_text(encoding="utf8"))["messages"][0]["content"]
+    assert "PRIVATE-WORK-ONLY" not in public and "林知夏" not in public
+    check_layout(page)
+    page.locator("#kit-answer").fill('{"plan":[],"url":"https://example.invalid"}')
+    page.locator("#kit-accept").click()
+    expect(page.locator("#kit-warning")).to_contain_text("未导入")
+    page.locator("#kit-example").click()
+    page.locator("#kit-accept").click()
+    expect(page.locator("#work-output")).not_to_contain_text("PRIVATE-WORK-ONLY")
+    expect(page.locator("#work-template")).to_contain_text("所留电话")
+    page.locator("#work-run").click()
+    expect(page.locator("#work-output")).to_contain_text("PRIVATE-WORK-ONLY")
+    expect(page.locator("#work-output")).to_contain_text("所留电话")
+    page.locator("#kit-open").click()
+    expect(page.locator("#kit-answer")).to_have_value("")
+    page.locator("#kit-file").set_input_files(ROOT / "examples/public-kit.json")
+    expect(page.locator("#kit-answer")).not_to_have_value("")
+    page.locator("#kit-accept").click()
+    expect(page.locator("#kit-origin")).to_contain_text("导入模板")
+    page.locator("#kit-reset").click()
+    page.locator("#work-clear").click()
+    expect(page.locator("#work-output")).not_to_contain_text("PRIVATE-WORK-ONLY")
+    page.locator("#work-fill").click()
+    for key, expected in [("update", "读书会"), ("meeting", "回归测试"), ("digest", "包裹"),
+                          ("trace", "超时 2 行"), ("quote", "460.80 元")]:
+        page.locator(f'[data-task="{key}"]').click()
+        expect(page.locator("#work-output")).to_contain_text(expected)
+        check_layout(page)
+    page.locator("#work-field-count").fill("0")
+    page.locator("#work-run").click()
+    expect(page.locator("#work-output")).to_contain_text("正整数")
+    page.locator("#work-clear").click()
+    page.locator('[data-task="meeting"]').click()
+    page.locator("#work-draft").click()
+    page.locator("#work-run").click()
+    expect(page.locator("#work-output")).to_contain_text("SAMPLE-ONLY")
+    expect(page.locator("#work-output a")).to_have_count(0)
+    page.locator("#work-chat").click()
+    expect(page.locator("#chat-help")).to_contain_text("--trust-engine")
+    page.keyboard.press("Escape")
+    page.locator("#ask-open").click()
+    page.locator("#ask-pick").select_option("1")
+    expect(page.locator("#ask-result")).to_contain_text("HTTP 429")
+    expect(page.locator("#ask-result")).to_contain_text("用量窗口")
+    page.locator("#ask-example").click()
+    page.locator("#ask-run").click()
+    expect(page.locator("#ask-result")).to_contain_text("原文第 2 行")
+    page.locator("#reference").fill('safe\nETIMEDOUT <img src="https://example.invalid/leak">')
+    page.locator("#ask-run").click()
+    expect(page.locator("#ask-result")).to_contain_text("<img")
+    expect(page.locator("#ask-result img")).to_have_count(0)
+    page.locator("#private-question").fill("UNMATCHED-PRIVATE-QUESTION")
+    page.locator("#ask-run").click()
+    expect(page.locator("#ask-result")).to_contain_text("没有找到")
+    page.keyboard.press("Escape")
+    page.locator("#ask-open").click()
+    expect(page.locator("#private-question")).to_have_value("")
+    assert "example.invalid/leak" not in page.locator("#reference").input_value()
+    page.keyboard.press("Escape")
+    assert requests == before_work, ("unexpected workbench requests", requests[len(before_work):])
 
     page.locator('nav a[href="#pool"]').click()
     expect(page.locator("#pool-result")).to_contain_text("账号导出仍可读")
@@ -171,7 +247,7 @@ def run(browser, url, tmp):
     assert "SAMPLE-ONLY" not in draft.input_value()
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     assert not foreign and not errors, (foreign, errors)
-    print("PASS: 5 views / 6 widths / quota-pool evidence / local mask / encrypted vault / offline interoperability / no external page requests")
+    print("PASS: 6 views / 6 widths / all private tasks / inert templates and references / pool / vault / offline verification / no external page requests")
 
 
 if __name__ == "__main__":

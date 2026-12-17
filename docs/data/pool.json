@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "measuredUtc": "2026-12-17T01:19:23.307Z",
+  "version": "0.2.0",
+  "measuredUtc": "2026-12-17T01:50:47.729Z",
   "runtime": "v24.19.0",
   "kind": "rs-pool-synthetic.v1",
   "remoteConnections": 0,

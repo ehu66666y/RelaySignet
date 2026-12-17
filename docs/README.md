@@ -4,11 +4,12 @@
 
 **第一次使用**　先读[三分钟上手](quickstart.md)。如果只想知道“我的对话会不会被站主看到”，直接看[基础问答](faq.md)和[账号回看风险](account.md)。
 
-**核心场景**　[站主控制订阅池时的 25 项受控实验](subscription-pools.md)。从普通宿主持钥、工作程序副本、上游导出到静默换号，逐层检查保密边界。
+**核心场景**　[账号仍归站主时怎样继续工作](private-work.md) · [站主控制订阅池时的 25 项受控实验](subscription-pools.md)。先试可用路径，再看不同部署的保密边界。
 
 | 你的问题 | 入口 | 能在这里找到什么 |
 | --- | --- | --- |
 | 如何安装、接入本地聊天工具 | [使用指南](quickstart.md) | 图形界面、自查清单、回环接口、命令行 |
+| 怎样继续使用中转而不交出私料 | [私密工作台](private-work.md) | 全量预取、选答、计算与本机推理 |
 | 名词和能力边界怎么理解 | [基础问答](faq.md) | 中转、TLS、TEE、回执、费用、模型验真的限制 |
 | 登录官方账号后还能看见什么 | [账号权限](account.md) | 自有号与共享号，网页、代码工具、云任务和商业 API |
 | 站主有最高权限时还剩哪些风险 | [威胁模型](threat-model.md) | 保护对象、可见信息、信任假设和残留风险 |
@@ -27,6 +28,8 @@
 
 | 模块 | 关键代码 |
 | --- | --- |
+| 公开问题与本机处理 | [固定问题](../src/work/public.mjs) · [独立下载器](../bin/public-kit.mjs) · [生成](../src/work/compose.mjs) · [查阅](../src/work/reference.mjs) · [本机对话](../src/local/private-chat.mjs) |
+| 站主管理全部记录 | [原文对照与导出复测](../src/pool/work-audit.mjs) · [机器可读记录](data/work.json) |
 | 本地检查 | [编辑器](../web/editor.mjs) · [候选识别](../src/core/privacy.mjs) · [加密保存](../src/core/vault.mjs) |
 | 权限决策 | [账号检查](../src/core/account.mjs) · [固定策略](../src/protocol/policy.mjs) |
 | 合成中转 | [客户端](../src/lab/run.mjs) · [宿主](../src/lab/station.mjs) · [模拟工作区](../src/lab/worker.mjs) · [合成上游](../src/lab/upstream.mjs) |

@@ -9,7 +9,7 @@ import { originName, surfaces } from './cases.mjs'
 
 // Optional wire lab dependency only. Use a known system installation, not a
 // binary in the project directory. No downloaded tools, files or system roots.
-function certificate() {
+export function certificate() {
   const candidates = process.platform === 'win32' ?
     [join(process.env.ProgramFiles || 'C:\\Program Files', 'Git', 'usr', 'bin', 'openssl.exe'),
       join(process.env.ProgramFiles || 'C:\\Program Files', 'OpenSSL-Win64', 'bin', 'openssl.exe')] :

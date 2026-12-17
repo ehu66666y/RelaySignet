@@ -3,13 +3,14 @@
 </p>
 <h1 align="center">RelaySignet</h1>
 <p align="center"><strong>AI 中转隐私检查与模型回执核验</strong></p>
-<p align="center">发送前，弄清谁能读到内容。收到回答后，逐项核对模型、参数和费用。</p>
+<p align="center">中转站提供公开回答，个人资料和私密追问留在本机。</p>
 <p align="center">
   <a href="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml"><img src="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="docs/assets/edition.svg" alt="MIT · Node.js 24+ · 零 npm 依赖"></a>
 </p>
 <p align="center">
   <a href="docs/quickstart.md"><strong>快速开始</strong></a> ·
+  <a href="docs/private-work.md"><strong>私密工作台</strong></a> ·
   <a href="https://github.com/ehu66666y/RelaySignet/releases/latest">下载</a> ·
   <a href="docs/subscription-pools.md"><strong>订阅池实测</strong></a> ·
   <a href="docs/README.md">完整文档</a> ·
@@ -21,7 +22,24 @@
 </p>
 
 > [!IMPORTANT]
-> **v0.1.0 仅在本地处理真实文本和手填账单。** 中转加密、模型核对和扣款模拟只使用合成数据。当前没有接通生产 TEE、MPC-TLS、第三方中转站或真实订阅账号。实验通过不会解锁外发。
+> **v0.2.0 可在站主掌握整个订阅账号时继续处理任务。** 独立工具可按用户明确选择发送一组固定的公开问题。私密正文不进入中转。需要理解任意私密上下文的自由对话依赖用户自己信任的离线模型。
+
+## 站主能够下载全部记录，怎样继续用？
+
+举例来说，你想知道内部订单系统为什么一直出现 `ETIMEDOUT`，但日志里有客户名、服务地址和项目代号。先让中转一次回答一组公开问题。在本机用日志选出对应解释、统计错误并生成排查简报。站主可以知道你取过整组资料，但从这份请求看不出你选了哪一题。
+
+![公开问题先交给中转，收回全部答案，再在本机加入私人资料。](docs/assets/private-work.svg)
+
+| 用法 | 中转站能看到 | 留在本机 |
+| --- | --- | --- |
+| 写通知、整理会议、摘录、报价、排查日志 | 全套固定问题与通用模板 | 姓名、原文、数字、日志、最终成稿 |
+| 查阅整组问答 | 所有问题和所有答案 | 实际选择、追问与匹配结果 |
+| 带回其他公开回答 | 你自行在站点问过的公开话题 | 后续的私人检索词和原句选择 |
+| 私密自由对话 | 无需联系站点，可选用预取的通用步骤顺序 | 上下文和回答交给可信离线引擎 |
+
+**本机对照实验** · 12 份不同私料，站点只观测到一种公开请求体。账号导出对 12 个私密标记均为零命中。普通直发对照能读到原文。关闭模拟站点后，12 份成稿和 6 个问答选择都能在本机完成。[实验过程与限制](docs/private-work.md#evidence) · [原始统计](docs/data/work.json) · [查看公开问题](examples/public-request.json)
+
+如果必须让原厂模型阅读完整私料，而站主又能导出同一条记录，无法保证站主看不到原文。工作台不向远端提交脱敏草稿、可逆编码、原文哈希或私密追问。模板与本地检索能力有限，无法等价替代远端对任意原文的推理。
 
 ## 站主控制订阅池，给中转加密还有用吗？
 
@@ -61,19 +79,20 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-打开终端给出的 `http://127.0.0.1:随机端口`。Windows 也可以双击 `RelaySignet.cmd`。默认显示虚构示例。选择「订阅池验证」查看全部受控实验。用 `Ctrl+C` 停止服务。
+打开终端给出的 `http://127.0.0.1:随机端口`。Windows 也可以双击 `RelaySignet.cmd`。选择「私密工作台」，先试内置示例，再用「导入中转回答」试用模拟回答。选择「订阅池验证」查看受控实验。用 `Ctrl+C` 停止服务。
 
 <p align="center">
-  <img src="docs/assets/preflight.png" alt="发送前检查实机界面。左侧显示虚构姓名、电话、地址和邮箱的替换预览，右侧显示真实外发关闭与权限缺项。" width="100%">
+  <img src="docs/assets/work.png" alt="私密工作台。左侧填写虚构资料，右侧仅在本机生成寄送确认短信。" width="100%">
 </p>
 
-[接入聊天客户端的本地检查接口](docs/quickstart.md#guard) · [纯命令行用法](docs/quickstart.md#cli) · [核对发布包](docs/releases.md)
+[在工作台使用中转回答](docs/private-work.md#start) · [私密自由对话](docs/private-work.md#chat) · [本地检查接口](docs/quickstart.md#guard) · [命令行](docs/quickstart.md#cli) · [核对发布包](docs/releases.md)
 
 ## 它检查什么
 
 | 要弄清的问题 | 今天可以做什么 | 深入了解 |
 | --- | --- | --- |
 | 谁能看到正文 | 本机识别候选信息、手动遮盖、查看预览，按需加密保存 | [本地处理](docs/quickstart.md#editor) |
+| 账号回看有风险时还能怎么用 | 领取通用模板和问答，本机处理私料。使用可信离线模型进行多轮对话 | [可用路径](docs/private-work.md) |
 | 站主控制订阅池会怎样 | 对照入站密文、宿主持钥、TLS 出站、工作区副本、账号回看和隐蔽换号 | [25 项号池实验](docs/subscription-pools.md) |
 | 站主还能不能从原厂回看 | 分开检查账号控制权、找回、设备、组织、历史、文件、导出、日志和云任务 | [账号风险](docs/account.md) |
 | 连接是否可信 | 用一次性挑战、策略签名、会话公钥绑定模拟验证，检查换节点、过期、撤销与调试环境 | [信任边界](docs/architecture.md) |
@@ -87,11 +106,11 @@ node bin/relaysignet.mjs serve
 
 ![真实文本只在本机处理。合成流程依次经过独立客户端、密文入口、模拟隔离程序与合成上游。](docs/assets/architecture.svg)
 
-- **独立客户端** · 浏览器本地检查和命令行共用规则。只读页面禁止网络连接，聊天客户端可单独启动带临时令牌的回环检查接口。
+- **独立客户端** · 私密工作台与编辑器禁止页面发起数据连接。可选的公开下载器、回环检查代理与离线对话服务分别启动。公开下载器不读标准输入或会话。
 - **合成中转** · 使用 Web Crypto 的 Ed25519、X25519、HKDF-SHA-256 和 AES-256-GCM。宿主接口接收密文和固定计量字段。可用 `--loopback` 复现两跳 HTTP 传输。
 - **订阅池实验** · 用独立进程、临时证书、回环 TLS 1.3 和模拟权限视图对照谁能看到什么。开放的是固定实验场景，不能填入外部网关或真实账号。
 - **独立复核** · 结合本机留存的信任根和请求记录，离线检查策略、证明、响应与结算签名。分享摘要不包含原文、会话标识、哈希和时间。
-- **生产设计** · 把所有接触明文的模块移进经验证的隔离区，再单独验证账号端权限。缺一项就停止。现阶段没有生产授权路径。
+- **生产设计** · 未启用向真实站点转发私密原文的路径。生产 TEE、MPC-TLS、真实模型来源及账号隔离仍待独立验证。回执实验只用合成数据。
 
 [架构详解](docs/architecture.md) · [站方接入契约](docs/operator.md) · [威胁模型](docs/threat-model.md) · [MPC-TLS 兼容性研究](docs/research.md)
 
@@ -100,6 +119,7 @@ node bin/relaysignet.mjs serve
 重新运行订阅池网络实验和全套测试需本机已有支持 `req -addext` 的 OpenSSL。Windows 标准位置的 Git for Windows 自带版本可用。查看快照、界面和基本回执实验无需 OpenSSL 命令行。
 
 ```sh
+node bin/relaysignet.mjs work-test
 node bin/relaysignet.mjs pool --scenario sealed-export
 node bin/relaysignet.mjs pool --scenario slot-false
 node bin/relaysignet.mjs demo --scenario alias --loopback --out my-run

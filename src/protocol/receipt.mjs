@@ -2,7 +2,7 @@ import { canonical, digest, exact, fixed, insist, integer, un64 } from '../core/
 import { reconcile, rate } from '../core/billing.mjs'
 import { cases, corpusVersion, requestFor } from '../lab/corpus.mjs'
 import { verifySigned } from './crypto.mjs'
-import { LAB, ROUTE, verifySession } from './policy.mjs'
+import { LAB, ROUTE, verifyReceiptSession } from './policy.mjs'
 
 export async function describe(request) {
   const { messages, ...parameters } = request
@@ -50,7 +50,7 @@ export async function verifyBundle(input, local, now = Date.now()) {
   exact(client, ['hello', 'session', 'id', 'sample', 'requestHash', 'quoteHash', 'receivedAt', 'responseHash'])
   un64(client.id, 16)
   insist(integer(client.receivedAt) <= integer(now), 'CLOCK_MISMATCH')
-  const { policy, body, session } = await verifySession(trust, bundle.release, bundle.evidence,
+  const { policy, body, session } = await verifyReceiptSession(trust, bundle.release, bundle.evidence,
     client.hello, client.receivedAt)
   insist(session === client.session, 'SESSION_MISMATCH')
   const id = client.id

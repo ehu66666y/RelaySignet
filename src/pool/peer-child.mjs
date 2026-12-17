@@ -12,8 +12,14 @@ process.on('message', async ({ command, data }) => {
   try {
     let result
     if (command === 'start') {
-      insist(!peer && Object.hasOwn(factories, data.role), 'POOL_IDS_ONLY')
-      peer = await factories[data.role](pickExperiment(data.scenario), data.settings)
+      insist(!peer, 'POOL_IDS_ONLY')
+      if (data.role === 'archive' && data.scenario === 'public-kit') {
+        const { makeArchive } = await import('./work-station.mjs')
+        peer = await makeArchive()
+      } else {
+        insist(Object.hasOwn(factories, data.role), 'POOL_IDS_ONLY')
+        peer = await factories[data.role](pickExperiment(data.scenario), data.settings)
+      }
       result = peer.setup
     } else if (command === 'configure') await peer.configure(data)
     else if (command === 'report') result = peer.report()

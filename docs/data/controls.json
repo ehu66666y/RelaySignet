@@ -1,14 +1,14 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "corpusVersion": "rs-mini-2026-12-17.1",
-  "measuredUtc": "2026-12-17T01:02:59.955Z",
+  "measuredUtc": "2026-12-17T01:50:42.497Z",
   "runtime": "v24.19.0",
   "controls": [
     {
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "normal",
-      "started": 1797469379886,
+      "started": 1797472242431,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -22,7 +22,7 @@
       "answerMatches": 5,
       "modelMatches": 5,
       "durationMs": {
-        "p50": 5,
+        "p50": 4,
         "p95": 5
       },
       "results": [
@@ -40,7 +40,7 @@
           "model": "match",
           "behavior": "match",
           "simulationMicros": 178,
-          "elapsedMs": 5
+          "elapsedMs": 4
         },
         {
           "sample": "chinese",
@@ -72,7 +72,7 @@
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "alias",
-      "started": 1797469379911,
+      "started": 1797472242453,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -104,7 +104,7 @@
           "model": "different",
           "behavior": "match",
           "simulationMicros": 178,
-          "elapsedMs": 3
+          "elapsedMs": 4
         },
         {
           "sample": "chinese",
@@ -136,7 +136,7 @@
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "wrong-answer",
-      "started": 1797469379932,
+      "started": 1797472242475,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -168,7 +168,7 @@
           "model": "match",
           "behavior": "different",
           "simulationMicros": 194,
-          "elapsedMs": 5
+          "elapsedMs": 4
         },
         {
           "sample": "chinese",

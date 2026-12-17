@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 436" width="1160" height="436" role="img" aria-labelledby="title desc">
+  <title id="title">公开问题先行，原文在本机处理</title>
+  <desc id="desc">独立下载工具向中转发送同一套公开任务，收回通用模板和全部回答。用户另在本机填写私密内容，选择答案或与离线模型对话。没有向中转回传私密数据的步骤。</desc>
+  <style>
+    text { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; fill:#1c3932 }
+    .title {font-size:25px;font-weight:700}.bold{font-size:21px;font-weight:650}
+    .body {font-size:17px}.sm {font-size:16px;fill:#4f6960}
+    .key {font:700 15px Consolas,monospace;letter-spacing:1.2px;fill:#a33f29}
+    .white {fill:#fffcf2}.mint {fill:#c9e5d7}
+    .line {fill:none;stroke:#246457;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <rect width="1160" height="436" rx="18" fill="#f5f5ef"/>
+  <text x="34" y="43" class="title">同一组公开问题，许多不同的私密任务</text>
+  <text x="1126" y="41" class="key" text-anchor="end">RELAYSIGNET  /  0.2</text>
+  <path d="M34 65H1126" stroke="#cdd8d0"/>
+  <text x="34" y="99" class="key">01 / PUBLIC</text>
+  <text x="36" y="130" class="bold">先准备公开资料</text>
+  <text x="36" y="159" class="sm">独立程序 · 可选</text>
+  <rect x="271" y="85" width="259" height="105" rx="10" fill="#fffef9" stroke="#cdd8d0"/>
+  <text x="293" y="124" class="bold">固定问题</text>
+  <text x="293" y="157" class="body">不读取草稿或历史</text>
+  <path d="M545 137h68m-9-7 9 7-9 7" class="line"/>
+  <rect x="628" y="85" width="231" height="105" rx="10" fill="#f5e5dc" stroke="#e8c8b9"/>
+  <text x="650" y="124" class="bold">中转站与上游</text>
+  <text x="650" y="157" class="body">假设全部记录可见</text>
+  <path d="M874 137h47m-9-7 9 7-9 7" class="line"/>
+  <rect x="936" y="85" width="190" height="105" rx="10" fill="#fffef9" stroke="#cdd8d0"/>
+  <text x="1031" y="124" class="bold" text-anchor="middle">整组回答</text>
+  <text x="1031" y="157" class="body" text-anchor="middle">先检查，再导入</text>
+  <path d="M1031 198v23H744v23m-7-9 7 9 7-9" class="line"/>
+  <path d="M34 222H678" stroke="#a6bdb1" stroke-dasharray="5 7"/>
+  <text x="34" y="272" class="key">02 / PRIVATE</text>
+  <text x="36" y="305" class="bold">再处理私密内容</text>
+  <text x="36" y="334" class="sm">用户设备 · 无回传</text>
+  <rect x="271" y="255" width="259" height="105" rx="10" fill="#e4eee6" stroke="#c5d8ca"/>
+  <text x="293" y="294" class="bold">用户原文</text>
+  <text x="293" y="327" class="body">姓名、日志、金额或追问</text>
+  <path d="M545 307h68m-9-7 9 7-9 7" class="line"/>
+  <rect x="628" y="255" width="231" height="105" rx="10" fill="#153f38"/>
+  <text x="650" y="294" class="bold white">本机处理</text>
+  <text x="650" y="327" class="body mint">填写、核算、选答</text>
+  <path d="M874 307h47m-9-7 9 7-9 7" class="line"/>
+  <rect x="936" y="255" width="190" height="105" rx="10" fill="#153f38"/>
+  <text x="1031" y="294" class="bold white" text-anchor="middle">本机结果</text>
+  <text x="1031" y="327" class="body mint" text-anchor="middle">只显示纯文本</text>
+  <text x="34" y="402" class="sm">没有中转回答可用内置方案。理解任意私密上下文需另行指定可信的离线引擎。站主仍可观察公开请求的账号、时间和流量。</text>
+</svg>

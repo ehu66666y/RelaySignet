@@ -17,10 +17,19 @@ import { runLab } from '../src/lab/run.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { VERSION } from '../src/protocol/policy.mjs'
 import { experiments } from '../src/pool/cases.mjs'
+import { compose, tasks } from '../src/work/compose.mjs'
+import { parseKit } from '../src/work/public.mjs'
+import { consult } from '../src/work/reference.mjs'
 
-const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
+const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' + [
   'serve   [--port 0] [--open]             Local UI, 127.0.0.1 only',
   'guard   [--port 0]                      Local /v1/chat/completions privacy check',
+  'work    --task delivery [--kit FILE] --show    Local JSON fields on stdin. Prints private result',
+  'work-test                               Compare full synthetic station transcripts on loopback TLS',
+  'consult --show                          Search pasted reference JSON locally. Prints excerpts',
+  'chat    --engine-port PORT --engine-model NAME --trust-engine [--kit FILE] [--port 0]',
+  '                                        Chat only with your trusted offline loopback engine',
+  'node bin/public-kit.mjs                  Preview the fixed public request in a separate process',
   'scan    [--preview]                     Plain UTF-8 text on stdin, counts by default',
   'account                                 Account JSON on stdin, no credentials',
   'bill                                    Manual tariff and usage JSON on stdin',
@@ -34,6 +43,8 @@ const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
 ].join('\n')
 const allowed = {
   serve: ['port', 'open'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'],
+  work: ['task', 'kit', 'show'], 'work-test': [], consult: ['show'],
+  chat: ['port', 'engine-port', 'engine-model', 'trust-engine', 'kit'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
   bench: ['rounds', 'budget', 'scenario'], pool: ['scenario']
 }
@@ -48,6 +59,24 @@ function number(str, defaultValue) {
 async function load(path) {
   const raw = await readLimited(createReadStream(path), MAX_BYTES)
   return parseWire(raw.replace(/\r?\n$/u, ''))
+}
+
+async function kitFile(path) {
+  return path === undefined ? undefined : parseKit(await readLimited(createReadStream(path), 16384))
+}
+
+async function startChat(options) {
+  const token = process.env.RELAYSIGNET_LOCAL_TOKEN
+  insist(token || process.stdout.isTTY, 'TTY_OR_LOCAL_TOKEN_REQUIRED')
+  const { privateChat } = await import('../src/local/private-chat.mjs')
+  const server = await privateChat({
+    engineModel: options['engine-model'], enginePort: number(options['engine-port'], 0),
+    trustEngine: options['trust-engine']
+  }, { token, port: number(options.port, 0), kit: await kitFile(options.kit) })
+  console.log('RelaySignet · ' + server.url)
+  console.log('Offline engine only · Keep the local token private · Ctrl+C to stop')
+  if (!token) console.log('Temporary local token (shown once) = ' + server.token)
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close())
 }
 
 async function start(command, options) {
@@ -77,13 +106,28 @@ async function main() {
   if (command === '--version') return console.log(VERSION)
   insist(Object.hasOwn(allowed, command), 'USAGE')
   const definitions = Object.fromEntries(allowed[command].map(key =>
-    [key, { type: ['preview', 'loopback', 'open'].includes(key) ? 'boolean' : 'string' }]))
+    [key, { type: ['preview', 'loopback', 'open', 'trust-engine', 'show'].includes(key) ? 'boolean' : 'string' }]))
   const { positionals, values: opts } = parseArgs({ args, options: definitions, allowPositionals: true })
   const needsFile = ['verify', 'share'].includes(command)
   insist(positionals.length === (needsFile ? 1 : 0), 'USAGE')
   if (command === 'serve' || command === 'guard') return start(command, opts)
+  if (command === 'chat') return startChat(opts)
+  if (command === 'consult') {
+    insist(opts.show, 'EXPLICIT_DISPLAY_REQUIRED')
+    return print(consult(parseInput(await readLimited(process.stdin, 4 * TEXT_LIMIT))))
+  }
+  if (command === 'work-test') {
+    const { auditWork } = await import('../src/pool/work-audit.mjs')
+    return print(await auditWork())
+  }
+  if (command === 'work') {
+    insist(opts.show && opts.task, 'EXPLICIT_DISPLAY_REQUIRED')
+    const contents = parseInput(await readLimited(process.stdin, 3 * TEXT_LIMIT))
+    const answer = compose(opts.task, contents, await kitFile(opts.kit))
+    return print({ route: 'device-only', externalCalls: 0, answer })
+  }
   if (command === 'probe') return print(probeHost())
-  if (command === 'list') return print({ scenarios, samples: Object.keys(cases),
+  if (command === 'list') return print({ scenarios, samples: Object.keys(cases), work: Object.keys(tasks),
     pool: Object.fromEntries(Object.entries(experiments).map(([key, item]) => [key, item.label])) })
   if (command === 'pool') {
     const { auditAllPools, auditPool } = await import('../src/pool/audit.mjs')

@@ -3,7 +3,13 @@
 <p align="center">Local privacy checks and an offline receipt lab for AI relays.</p>
 <p align="center"><a href="README.md">简体中文</a> · <a href="docs/README.md">Documentation</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT</a></p>
 
-**Real text stays on your device.** Version 0.1.0 has no production upstream connector, hardware trust root or account verification service. The receipt lab only accepts IDs from a fixed synthetic corpus. Its keys and policy are created locally for each experiment.
+**Keep private text off the relay.** In v0.2.0 an optional standalone client can request a fixed public set of templates and answers. Private data and follow-up questions stay on your device. Free-form chat needs a trusted offline engine. There is no production hardware trust root or account verification service. The receipt lab accepts only fixed synthetic cases.
+
+## What if the operator can export the entire account?
+
+Let the relay answer every public question up front. Fill in actual data, calculate totals, extract relevant passages and choose an answer locally. In [controlled tests](docs/data/work.json) the operator observed one distinct public request body across twelve different inputs. The mock account export contained none of their private markers. Direct submission exposed the control marker. Six lookups and twelve private outputs were reproduced after the mock site shut down.
+
+If an upstream model must receive the exact original and the operator can export that record, encryption in transit cannot keep the record private. This workflow changes which parts are computed remotely. It cannot deliver arbitrary private inference by that same remote model. [Design, how to use it and limits](docs/private-work.md)
 
 ## Primary threat model — operator-controlled subscription pools
 
@@ -13,7 +19,7 @@ These experiments use synthetic accounts and local processes only. They cannot e
 
 ## Run locally
 
-Use Node.js 24 or newer. No dependency installation, API key or subscription is required.
+Use Node.js 24 or newer. No npm installation, key or subscription is required for the built-in tasks.
 
 ```sh
 git clone https://github.com/ehu66666y/RelaySignet.git
@@ -21,7 +27,9 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-Open the printed loopback URL. The Chinese UI provides a text preview, manual masking, encrypted local files, an account-access checklist, a receipt lab and offline verification. The static page has a connection-denying Content Security Policy. The optional `guard` process offers an authenticated local chat-completions endpoint that returns **scan counts only**. It never calls a model.
+Open the printed loopback URL. Choose **私密工作台** to run local tasks and search reference material. The static page blocks data connections. The optional `guard` process returns scan counts only. A separate `chat` process talks only to your explicitly configured, trusted offline engine at a literal loopback address. A local address alone does not guarantee the engine is offline.
+
+`node bin/public-kit.mjs` prints the public request without sending it. The separate download command requires explicit opt-in, an authorized HTTPS service and a key. A real request may cost money. The project tested this with a local synthetic server only.
 
 ## Verify the worked example
 

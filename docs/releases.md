@@ -2,14 +2,14 @@
 
 # 发布物、签名与撤销
 
-[版本目录](../releases/catalog.json)是随源码分发的公开快照。v0.1.0 只有本地和合成能力，生产根、已批准生产度量均为空。没有联网自动更新，也没有在线撤销服务。**发布包签名不能授权处理私密正文。**
+[版本目录](../releases/catalog.json)是随源码分发的公开快照。v0.2.0 提供本地任务、可信离线引擎接口及可选的固定公开问题下载器。生产根、已批准生产度量均为空。没有联网自动更新，也没有在线撤销服务。**发布包签名不能授权处理私密正文。**
 
 ## 核对下载包
 
-在 [GitHub Releases](https://github.com/ehu66666y/RelaySignet/releases) 获取对应的三个附件。以 v0.1.0 为例：
+在 [GitHub Releases](https://github.com/ehu66666y/RelaySignet/releases) 获取对应的三个附件。以 v0.2.0 为例：
 
-- `RelaySignet-0.1.0.zip` 由已提交的 Git 树生成。
-- `RelaySignet-0.1.0.zip.proof.json` 含版本、源码提交、文件名、SHA-256、一次性 Ed25519 公钥和签名。
+- `RelaySignet-0.2.0.zip` 由已提交的 Git 树生成。
+- `RelaySignet-0.2.0.zip.proof.json` 含版本、源码提交、文件名、SHA-256、一次性 Ed25519 公钥和签名。
 - `SHA256SUMS` 用于快速发现下载损坏。自动生成的 GitHub “Source code” 归档与上面带签名的附件不保证逐字节相同。
 
 请先通过可信渠道取得**独立保存**的 64 位十六进制公钥指纹。指纹是公钥 DER SPKI 字节的 SHA-256。不要从待验证的 proof 文件本身提取指纹当成可信输入。若材料和指纹均来自同一个可被替换的页面，只能验证自洽性。
@@ -17,7 +17,7 @@
 把 ZIP 和 proof 放在同一目录，使用单独取得且已检查的验证器。不要先运行尚未核对的下载包内的脚本。下例在已信任的源码目录中执行，`PIN` 是独立记录的指纹：
 
 ```sh
-node scripts/verify-release.mjs /path/to/RelaySignet-0.1.0.zip --pin "$PIN"
+node scripts/verify-release.mjs /path/to/RelaySignet-0.2.0.zip --pin "$PIN"
 ```
 
 PowerShell 的环境变量写作 `$env:PIN`。结果必须为 `verified: true`，并核对返回的版本和 commit 符合预期。错误指纹、修改包内容、修改 commit 或重命名文件都不能通过。
@@ -27,7 +27,7 @@ PowerShell 的环境变量写作 `$env:PIN`。结果必须为 `verified: true`�
 用系统散列工具核实来自可信渠道的包哈希。Windows 示例：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\RelaySignet-0.1.0.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\RelaySignet-0.2.0.zip
 ```
 
 ## 签名范围

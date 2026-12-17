@@ -2,7 +2,7 @@
 
 # 三分钟上手
 
-需要 Node.js 24+。用 `node -v` 检查版本。除本机 Node.js 和浏览器外，正常运行无需额外软件。没有账号注册、后台服务、遥测或 API 密钥配置。
+需要 Node.js 24+。用 `node -v` 检查版本。内置任务只需 Node.js 和浏览器，无需注册、遥测或 API 密钥。可选的公开模板下载器与离线模型对话另有前提。
 
 ```sh
 git clone https://github.com/ehu66666y/RelaySignet.git
@@ -14,6 +14,12 @@ node bin/relaysignet.mjs serve
 
 打开终端显示的本机 HTTP 地址。默认端口随机分配，服务只监听 `127.0.0.1`。停止时在终端按 `Ctrl+C`。Windows 也可双击根目录的 `RelaySignet.cmd`，它会查找本机 Node.js 并尝试打开默认浏览器。不要把本机服务放到公网反向代理后，也不要从站主提供的同名网页输入私人内容。
 
+## 共享号池下直接完成任务
+
+选「私密工作台」用虚构数据试写通知、整理会议、重点摘录、核对报价或分析日志。「查阅问答」可在本机选择一份通用答案，或在其他公开回答里查找相关原句。先试内置资料，不需要网关。想使用中转模型，可单独取回整套通用答案。[操作步骤及边界](private-work.md#start)
+
+任意私密问题需要可信离线引擎时，使用[独立对话服务](private-work.md#chat)。它和只输出检查统计的 `guard` 分开运行。不要把真实中转地址填成离线引擎。
+
 <a id="editor"></a>
 
 ## 1. 检查一段文字
@@ -23,7 +29,9 @@ node bin/relaysignet.mjs serve
 3. 在「账号权限」选择额度来源、真实产品和账号控制者，分别填写八项站方权限。更换来源、产品或归属时，八项答案全部重置。
 4. 如需留存，选「加密保存」。使用至少 12 个字符的独立长口令，下载 `.rsafe` 文件。它只包含加密原文，不包含口令、自查结果和手动标记。丢失口令无法恢复。用「打开密文」可以在本机恢复并重新检查。
 
-只支持单段最多 32 KiB 的纯文本，按 UTF-8 字节计算。内置规则可能漏掉叙事中的人物、方言、谐音、拆分字符和多个字段拼成的身份线索。遇到身份依赖很强的内容，优先保留在本机或取消。
+只支持单段最多 32 KiB 的纯文本，按 UTF-8 字节计算。内置规则可能漏掉叙事中的人物、方言、谐音、拆分字符和多个字段拼成的身份线索。优先用私密工作台在本机处理，勿将替换预览当作安全的外发稿。
+
+![检查窗口中的虚构资料](assets/preflight.png)
 
 ## 2. 观察一次中转差异
 
@@ -109,6 +117,8 @@ node bin/relaysignet.mjs bill < examples/statement.json
 node bin/relaysignet.mjs --help
 node bin/relaysignet.mjs probe
 node bin/relaysignet.mjs list
+node bin/public-kit.mjs
+node bin/relaysignet.mjs work-test
 node bin/relaysignet.mjs demo --scenario overcharge --sample chinese --out my-ledger
 node bin/relaysignet.mjs verify my-ledger/lab.receipt.json --trust my-ledger/local.trust.json
 node bin/relaysignet.mjs share my-ledger/lab.receipt.json --trust my-ledger/local.trust.json
@@ -121,6 +131,7 @@ node bin/relaysignet.mjs bench --rounds 1 --budget 50000
 
 ```powershell
 Get-Content -Raw -Encoding utf8 examples/text.txt | node bin/relaysignet.mjs scan
+Get-Content -Raw -Encoding utf8 examples/private-quote.json | node bin/relaysignet.mjs work --task quote --kit examples/public-kit.json --show
 Get-Content -Raw -Encoding utf8 examples/account.json | node bin/relaysignet.mjs account
 ```
 
@@ -131,7 +142,7 @@ node bin/relaysignet.mjs scan < examples/text.txt
 node bin/relaysignet.mjs account < examples/account.json
 ```
 
-默认 `scan` 只返回候选计数和警告。`--preview` 会输出未被遮盖的原始片段，仅在自己控制的终端使用。真实文本不要写进命令行参数或共享终端日志。
+默认 `scan` 只返回候选计数和警告。`--preview` 会输出未被遮盖的原始片段，`work --show` 输出成稿，`consult --show` 从包含 `question` 和 `reference` 字符串的 JSON 中返回匹配原句。仅在自己控制的终端使用。真实文本不要写进命令行参数或共享终端日志。
 
 退出码 `0` 表示完成检查，`2` 表示输入拒绝、核验失败或启动错误。成功完成核验仍可能发现模型不符或多扣费用，自动化必须分别读取 `model`、`parameters`、`billing.status` 和 `behavior`。
 

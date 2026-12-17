@@ -8,18 +8,20 @@ const host = '127.0.0.1'
 const files = new Map([
   ['/', 'web/index.html'], ['/web/app.mjs', 'web/app.mjs'], ['/web/style.css', 'web/style.css'],
   ['/web/render.mjs', 'web/render.mjs'], ['/web/editor.mjs', 'web/editor.mjs'],
+  ['/web/work.mjs', 'web/work.mjs'],
   ['/web/pool.mjs', 'web/pool.mjs'], ['/src/pool/cases.mjs', 'src/pool/cases.mjs'],
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
     'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement',
+    'work/public', 'work/builtin', 'work/compose', 'work/reference',
     'protocol/crypto', 'protocol/policy', 'protocol/receipt',
     'lab/authority', 'lab/corpus', 'lab/benchmark', 'lab/run', 'lab/station', 'lab/worker', 'lab/upstream'
   ].map(p => ['/src/' + p + '.mjs', 'src/' + p + '.mjs'])
 ])
 const mimes = { mjs: 'text/javascript', html: 'text/html', css: 'text/css', svg: 'image/svg+xml' }
 
-const headers = {
+export const headers = Object.freeze({
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -29,7 +31,7 @@ const headers = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
     "connect-src 'none'; media-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-}
+})
 
 export function respond(res, status, value, type = 'application/json') {
   const body = Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))

@@ -64,7 +64,7 @@ export function assessAccount(account) {
     product, owner, risk, exposed, unknown, declared,
     proof: 'none', privateSend: false,
     reason: risk === 'risk' ? 'ACCOUNT_RISK' : risk === 'unknown' ? 'ACCOUNT_UNKNOWN' : 'SELF_REPORT_ONLY',
-    route: 'device-only', alternative: owner === 'user' ? 'review-direct' : 'local-or-cancel'
+    route: 'device-only', alternative: owner === 'user' ? 'review-direct' : 'public-kit-local-work'
   }
 }
 
@@ -76,6 +76,8 @@ export function preflight(account) {
     account: result, provenance, destination: 'device-only', network: 'disabled',
     privacy: result.risk === 'risk' || provenance.risk === 'risk' ? 'risk' : 'unverified',
     isolation: 'no-production-trust', allowPrivate: false,
+    continuation: { localTasks: true, localReferenceSearch: true, publicQuestion: 'fixed-separate-opt-in',
+      privateChat: 'trusted-offline-engine-required', uploadPrivateText: false },
     reasons: [result.reason, provenance.risk === 'risk' ? 'UNTRUSTED_SOURCE' : 'SOURCE_UNVERIFIED',
       'NO_PRODUCTION_ATTESTATION'],
     metadataIfRelayed: ['account', 'ip', 'time', 'traffic-size', 'usage']
