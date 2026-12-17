@@ -1,11 +1,32 @@
 {
   "format": "relaysignet.catalog.v1",
-  "latest": "0.5.0",
+  "latest": "0.6.0",
   "minimumLabRevision": 1,
   "productionRoots": [],
   "approvedProductionMeasurements": [],
   "revokedVersions": [],
   "versions": [
+    {
+      "version": "0.6.0",
+      "date": "2026-12-17",
+      "scope": "local-privacy-and-model-behavior-checks",
+      "protocol": "relaysignet.lab.v1",
+      "alerts": "relaysignet.observation.v1",
+      "observerRoots": [],
+      "privateIngress": false,
+      "fingerprint": {
+        "source": "10.5281/zenodo.21278557",
+        "suite": "9fd40e8ad7a9df9759a2790d7b27cd9ae7307581ede322fba740d516b09d880a",
+        "labels": 148,
+        "sampling": "explicit-public-probes-only"
+      },
+      "publicKit": "opt-in-constant-prompt",
+      "privateChat": "trusted-loopback-only",
+      "native": "loopback-mock-only",
+      "nitro": "offline-historical-inspection",
+      "hardwareVerified": false,
+      "mpcTls": false
+    },
     {
       "version": "0.5.0",
       "date": "2026-12-17",

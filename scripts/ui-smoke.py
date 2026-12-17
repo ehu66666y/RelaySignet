@@ -99,6 +99,80 @@ def review_security(page, tmp):
     expect(page.locator("#check")).to_be_visible()
 
 
+def review_fingerprint(page, tmp, requests):
+    page.locator('#verify a[href="#fingerprint"]').click()
+    expect(page.locator('#fp-title')).to_have_text('回答分布明显偏离')
+    expect(page.locator('#fp-claim option')).to_have_count(148)
+    expect(page.locator('#fp-candidates > div').first).to_contain_text('openai/gpt-5.4-mini')
+    expect(page.locator('#fp-grid button')).to_have_count(32)
+    page.locator('#fp-grid button').nth(6).click()
+    expect(page.locator('#fp-detail')).to_contain_text('城市')
+    assert page.locator('#fp-detail meter').count() > 0
+    check_layout(page)
+    page.locator('#fp-info').click()
+    expect(page.locator('#fp-dialog')).to_contain_text('可能产生费用')
+    page.keyboard.press('Escape')
+    initial = list(requests)
+    path = tmp / 'behavior-report.json'
+    save(page, '#fp-save', path)
+    cli = subprocess.run(['node', 'bin/relaysignet.mjs', 'fingerprint', '--claim', 'openai/gpt-5.4',
+                          '--replay', 'openai/gpt-5.4-mini'], cwd=ROOT, check=True, capture_output=True)
+    result = json.loads(path.read_text(encoding='utf8'))
+    assert result == json.loads(cli.stdout)
+    assert 'SAMPLE-ONLY' not in str(result)
+    page.locator('#fp-actual').select_option('openai/gpt-5.4')
+    expect(page.locator('#fp-save')).to_be_disabled()
+    expect(page.locator('#fp-result')).to_be_hidden()
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-title')).to_have_text('行为接近声明模型')
+    page.locator('#fp-claim').select_option('anthropic/claude-opus-4.8')
+    page.locator('#fp-actual').select_option('anthropic/claude-opus-4.8')
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-caution')).to_contain_text('同标签公开回放')
+    page.locator('#fp-claim').select_option('openai/gpt-5.4')
+    page.locator('#fp-actual').select_option('openai/gpt-5.4-mini')
+    page.locator('#fp-mode').select_option('quick')
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-grid button')).to_have_count(8)
+    expect(page.locator('#fp-context')).to_contain_text('48 次回答')
+    expect(page.locator('#fp-caution')).to_be_hidden()
+    page.locator('[data-fp="file"]').click()
+    bad = tmp / 'malformed.rsfp.json'
+    bad.write_text('{"SECRET-NEVER-DISPLAY":"not a sample"}', encoding='utf8')
+    page.locator('#fp-file').set_input_files(bad)
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-message')).to_contain_text('采样文件无效')
+    assert 'SECRET-NEVER-DISPLAY' not in page.content()
+    expect(page.locator('#fp-save')).to_be_disabled()
+    root = ROOT / 'data' / 'fingerprint'
+    corpus = json.loads((root / 'holdout.json').read_text(encoding='utf8'))
+    catalog = json.loads((root / 'reference.json').read_text(encoding='utf8'))
+    imported = tmp / 'public-trial.rsfp.json'
+    baseline = tmp / 'public-control.rsfp.json'
+    for file, kind, cells in [(imported, 'rs.fingerprint.v1', corpus['samples']['openai/gpt-5.4-mini']),
+                              (baseline, 'rs.fingerprint-baseline.v1', catalog['models']['openai/gpt-5.4'])]:
+        file.write_text(json.dumps(dict(suite=corpus['suite'], kind=kind, mode='full', cells=cells)), encoding='utf8')
+    page.locator('#fp-file').set_input_files(imported)
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-title')).to_have_text('回答分布明显偏离')
+    expect(page.locator('#fp-context')).to_contain_text('本机导入')
+    page.locator('[data-fp="pair"]').click()
+    assert not page.locator('#fp-file').input_value()
+    page.locator('#fp-base').set_input_files(baseline)
+    page.locator('#fp-file').set_input_files(imported)
+    page.locator('#fp-run').click()
+    expect(page.locator('#fp-title')).to_have_text('回答分布明显偏离')
+    expect(page.locator('#fp-result')).to_be_visible()
+    expect(page.locator('#fp-ranking')).to_be_hidden()
+    save(page, '#fp-save', path)
+    pair = json.loads(path.read_text(encoding='utf8'))
+    assert pair['claimed']['js'] == result['claimed']['js']
+    assert pair['claimed']['p'] == result['claimed']['p']
+    assert 'public-trial' not in str(pair) and 'cells' not in pair
+    check_layout(page)
+    assert requests == initial, "unexpected request during fingerprint comparison"
+
+
 def run(browser, url, tmp):
     page = browser.new_page(accept_downloads=True, viewport={"width": 1320, "height": 900})
     page.set_default_timeout(7000)
@@ -346,6 +420,7 @@ def run(browser, url, tmp):
     page.locator("#verify-run").click()
     expect(page.locator("#verify-result")).to_contain_text("回执签名无效")
     expect(page.locator("#share-report")).to_be_hidden()
+    review_fingerprint(page, tmp, requests)
     page.locator('nav a[href="#check"]').click()
     before_review = requests[:]
     review_security(page, tmp)
@@ -354,7 +429,7 @@ def run(browser, url, tmp):
     assert "SAMPLE-ONLY" not in draft.input_value()
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     assert not foreign and not errors, (foreign, errors)
-    print("PASS: 8 views / 6 widths / security guide / base URL / redacted copy / private tasks / native API / offline markers / pool / vault / signature / no external page requests")
+    print("PASS: 9 views / 6 widths / fingerprints (public, file, paired, CLI parity) / security guide / base URL / redacted copy / private tasks / native API / offline markers / pool / vault / signature / no external page requests")
 
 
 if __name__ == "__main__":

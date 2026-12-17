@@ -46,7 +46,9 @@ test('the editor serves only allowlisted assets with page connections disabled',
   for (const file of ['/web/app.mjs', '/src/core/privacy.mjs', '/assets/relaysignet.svg']) {
     assert.equal((await call(server, file)).status, 200)
   }
-  for (const path of ['/.git/config', '/web/../.env', '/?prompt=x', '/src/local/http.mjs', '/v1/chat/completions']) {
+  for (const path of ['/.git/config', '/web/../.env', '/?prompt=x', '/src/local/http.mjs', '/v1/chat/completions',
+    '/bin/fingerprint-probe.mjs', '/src/local/fingerprint-client.mjs', '/web/fp-calibration.mjs',
+    '/data/fingerprint/holdout.json', '/web/fp-providers.mjs']) {
     assert.equal((await call(server, path)).status, 404)
   }
   assert.equal((await call(server, '/', { headers: { host: 'foreign.invalid' } })).status, 403)

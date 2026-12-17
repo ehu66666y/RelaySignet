@@ -1,7 +1,7 @@
 {
   "name": "relaysignet",
-  "version": "0.5.0",
-  "description": "Local checks for AI relay addresses, sensitive logs, account access, signed alerts, model receipts and billing",
+  "version": "0.6.0",
+  "description": "Local AI relay privacy checks, behavioral fingerprints, signed access alerts, model receipts and billing",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -18,6 +18,8 @@
     "check": "node scripts/check.mjs",
     "review:home": "node scripts/review-home.mjs",
     "bench": "node bin/relaysignet.mjs bench",
+    "fingerprint": "node bin/relaysignet.mjs fingerprint",
+    "evaluate:fingerprints": "node scripts/evaluate-fingerprints.mjs",
     "release": "node scripts/release.mjs"
   }
 }

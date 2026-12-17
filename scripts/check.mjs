@@ -68,7 +68,7 @@ assert.equal(catalog.versions[0].protocol, PROFILE.protocol)
 assert.equal(catalog.versions[0].version, VERSION)
 
 const docs = ['README.md', 'README.en.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
-  ...['docs', 'examples', '.github', 'test/fixtures'].flatMap(files).filter(f => f.endsWith('.md'))]
+  ...['docs', 'examples', 'data', '.github', 'test/fixtures'].flatMap(files).filter(f => f.endsWith('.md'))]
 let links = 0
 for (const doc of docs) {
   const data = read(doc)
@@ -93,10 +93,14 @@ const guide = readGuide(read('docs/security.md'))
 for (const name of ['README.md', 'README.en.md']) checkHome(name, read(name), guide)
 assert.deepEqual(guide.sections.map(s => s.id), ['entry', 'content', 'gateway', 'provider', 'tools', 'integrity', 'evidence', 'ops', 'response'])
 assert(guide.sections.every(g => g.rows.length >= 7))
-for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs', 'web/alerts.mjs', 'web/security.mjs']) {
+for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs', 'web/alerts.mjs', 'web/security.mjs', 'web/fingerprint.mjs']) {
   for (const match of read(f).matchAll(/\$\('([a-z-]+)'\)/gu)) assert(ids.includes(match[1]), 'Missing id ' + match[1])
 }
 const worker = read('src/local/client/alert-worker.mjs')
+for (const file of [...files('src/fingerprint'), 'web/fingerprint.mjs']) {
+  assert.doesNotMatch(read(file), /node:|process\.env|fingerprint-client|private-chat|work\/|public-client|model-wire/u)
+}
+execFileSync(process.execPath, ['scripts/evaluate-fingerprints.mjs'], { windowsHide: true })
 assert.doesNotMatch(worker, /\b(import|WebSocket|sendBeacon|XMLHttpRequest|indexedDB|eval)\b/u)
 assert.deepEqual([...worker.matchAll(/\b(?:EventSource|fetch)\(([^,\n)]+)/gu)].map(m => m[1]),
   ["'/alerts/events'", "'/alerts/seen'"])

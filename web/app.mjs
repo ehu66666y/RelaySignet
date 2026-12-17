@@ -14,18 +14,26 @@ import { initEditor } from './editor.mjs'
 import { initWork } from './work.mjs'
 import { $, blank, download, element, fillSelect, list, notify, refusal, renderBenchmark, renderReceipt } from './render.mjs'
 
+let fingerprintPage
 function navigate() {
-  const pages = ['check', 'work', 'pool', 'account', 'lab', 'verify', 'native', 'security']
+  const pages = ['check', 'work', 'pool', 'account', 'lab', 'verify', 'native', 'fingerprint', 'security']
   const hash = location.hash.slice(1)
   const current = pages.includes(hash) ? hash : 'check'
   for (const key of pages) {
     $(key).hidden = current !== key
-    if (key === 'native' || key === 'security') continue
+    if (key === 'native') continue
     const link = document.querySelector('nav a[href="#' + key + '"]')
     if (current === key || (current === 'native' && key === 'pool')) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
   updateTitle($(current).querySelector('h1').textContent)
+  if (current === 'fingerprint') {
+    fingerprintPage ??= import('./fingerprint.mjs').then(page => page.initFingerprint()).catch(() => {
+      $('fp-run').disabled = true
+      $('fp-info').disabled = true
+      $('fp-message').textContent = '本地指纹库未通过完整性检查，请核对发布包后重新载入。'
+    })
+  }
   window.scrollTo(0, 0)
 }
 

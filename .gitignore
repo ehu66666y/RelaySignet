@@ -14,6 +14,7 @@ node_modules/
 *.log
 *.rsafe
 *.private.json
+*.rsfp.json
 *.kit.json
 /public.json
 *.receipt.json

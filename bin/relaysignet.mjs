@@ -43,6 +43,9 @@ const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' 
   'verify  FILE --trust CHECKPOINT         Offline verification with a separate local anchor',
   'share   FILE --trust CHECKPOINT         Redacted summary, no IDs or answer',
   'bench   [--rounds 1] [--budget 50000] [--scenario normal]',
+  'fingerprint --list | --claim LABEL --replay LABEL [--mode quick|full]',
+  'fingerprint --sample FILE (--claim LABEL | --baseline FILE)   Offline behavior test',
+  'node bin/fingerprint-probe.mjs           Preview fixed public probes, never sends by default',
   'list                                    Available lab scenarios and samples'
 ].join('\n')
 const allowed = {
@@ -50,7 +53,8 @@ const allowed = {
   work: ['task', 'kit', 'show'], 'work-test': [], consult: ['show'],
   chat: ['port', 'engine-port', 'engine-model', 'trust-engine', 'kit'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
-  bench: ['rounds', 'budget', 'scenario'], pool: ['scenario'], native: ['api', 'stdin'], nitro: []
+  bench: ['rounds', 'budget', 'scenario'], pool: ['scenario'], native: ['api', 'stdin'], nitro: [],
+  fingerprint: ['claim', 'sample', 'replay', 'mode', 'list', 'baseline']
 }
 function print(data) { process.stdout.write(JSON.stringify(data, null, 2) + '\n') }
 
@@ -116,12 +120,37 @@ async function main() {
   if (command === '--version') return console.log(VERSION)
   insist(Object.hasOwn(allowed, command), 'USAGE')
   const definitions = Object.fromEntries(allowed[command].map(key =>
-    [key, { type: ['preview', 'loopback', 'open', 'trust-engine', 'show', 'stdin'].includes(key) ? 'boolean' : 'string' }]))
+    [key, { type: ['preview', 'loopback', 'open', 'trust-engine', 'show', 'stdin', 'list'].includes(key) ? 'boolean' : 'string' }]))
   const { positionals, values: opts } = parseArgs({ args, options: definitions, allowPositionals: true })
   const needsFile = ['verify', 'share', 'nitro'].includes(command)
   insist(positionals.length === (needsFile ? 1 : 0), 'USAGE')
   if (command === 'serve' || command === 'guard') return start(command, opts)
   if (command === 'endpoint') return print(inspectEndpoint(parseInput(await readLimited(process.stdin, 16384))))
+  if (command === 'fingerprint') {
+    const { resource } = await import('../src/local/fingerprint-data.mjs')
+    const suite = await resource('suite')
+    if (opts.list) {
+      insist(Object.keys(opts).length === 1, 'USAGE')
+      return print({ source: suite.stats.source, labels: Object.keys(suite.meta), excluded: suite.excluded })
+    }
+    const { verifyFingerprint, verifyPair } = await import('../src/fingerprint/compare.mjs')
+    const { annotate } = await import('../src/fingerprint/report.mjs')
+    const { replay } = await import('../src/fingerprint/sample.mjs')
+    const reference = await resource('reference')
+    const readSample = async file => parseInput(await readLimited(createReadStream(file), 32768))
+    if (opts.replay !== undefined) {
+      insist(opts.claim && !Object.hasOwn(opts, 'sample') && !Object.hasOwn(opts, 'baseline'), 'USAGE')
+      const sample = replay(suite, reference, await resource('holdout'), opts.replay, opts.mode ?? 'full')
+      return print(annotate(verifyFingerprint(suite, reference, sample, opts.claim), opts.replay))
+    }
+    insist(opts.sample && opts.mode === undefined &&
+      (Object.hasOwn(opts, 'claim') !== Object.hasOwn(opts, 'baseline')), 'USAGE')
+    const sample = await readSample(opts.sample)
+    const result = opts.baseline !== undefined
+      ? verifyPair(suite, reference, sample, await readSample(opts.baseline))
+      : verifyFingerprint(suite, reference, sample, opts.claim)
+    return print(annotate(result))
+  }
   if (command === 'chat') return startChat(opts)
   if (command === 'nitro') {
     const { inspectNitro } = await import('../src/nitro/evidence.mjs')

@@ -14,12 +14,17 @@ const files = new Map([
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/web/native.mjs', 'web/native.mjs'], ['/web/native-data.mjs', 'docs/data/native.json'],
   ['/web/alerts.mjs', 'web/alerts.mjs'],
+  ['/web/fingerprint.mjs', 'web/fingerprint.mjs'],
+  ...['suite', 'reference', 'holdout'].map(name =>
+    ['/web/fp-' + name + '.mjs', 'data/fingerprint/' + name + '.json']),
   ['/web/security.mjs', 'web/security.mjs'], ['/web/security-data.mjs', 'docs/security.md'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
     'core/codec', 'core/account', 'core/privacy', 'core/endpoint', 'core/billing', 'core/vault', 'core/statement', 'core/markers',
     'work/public', 'work/builtin', 'work/compose', 'work/reference',
     'protocol/crypto', 'protocol/policy', 'protocol/receipt',
+    'fingerprint/pins', 'fingerprint/integrity', 'fingerprint/sample', 'fingerprint/compare',
+    'fingerprint/report', 'fingerprint/history',
     'lab/authority', 'lab/corpus', 'lab/benchmark', 'lab/run', 'lab/station', 'lab/worker', 'lab/upstream'
   ].map(p => ['/src/' + p + '.mjs', 'src/' + p + '.mjs'])
 ])
@@ -104,6 +109,11 @@ export async function serve(port = 0, alertTrust, { lab = false } = {}) {
     const file = files.get(req.url)
     if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) return respond(res, 404, { error: 'NOT_FOUND' })
     const body = await readFile(new URL('../../' + file, import.meta.url))
+    if (file.startsWith('data/fingerprint/')) {
+      // Public data only. Treat strings as data even in a JS module context.
+      return respond(res, 200, Buffer.from('export default JSON.parse(' +
+        JSON.stringify(decode(body)) + ')\n'), mimes.mjs)
+    }
     if (file === 'docs/security.md') {
       const data = JSON.stringify(readGuide(decode(body)))
       return respond(res, 200, Buffer.from('export default ' + data + '\n'), mimes.mjs)

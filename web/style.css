@@ -263,7 +263,7 @@ dialog .iconbtn { margin-right: -7px }
   #pool .columns aside { display: contents }
   #pool .columns aside > :nth-child(n+2) { order: 2 }
   .status { font-size: 12px; gap: 6px }
-  #help-open { margin-left: 5px; margin-right: -4px }
+  #help-open { margin-left: 5px }
   .kicker { font-size: 10px }
   .intro { gap: 11px }
   .intro .actions { align-self: end }
@@ -567,5 +567,114 @@ dialog .iconbtn { margin-right: -7px }
   #guide-body dt { margin-top: 10px; font-size: 12px }
   #guide-body small { font-size: 11px; padding-inline: 5px }
   .guide-search select { font-size: 13px; padding-inline: 5px }
+}
+/* The fingerprint map uses observed distances, with a number in every
+   cell. The response counts below remain usable without color. */
+.page { scroll-margin-top: 160px }
+.fp-actions { flex-wrap: wrap; gap: 12px }
+.fp-switch { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 3px; border-radius: 7px; background: #eef0eb }
+.fp-switch button { padding: 8px 1px; font-size: 13px; color: var(--muted) }
+.fp-switch [aria-pressed=true] { background: var(--paper); box-shadow: 0 1px 3px #17312821; color: var(--pine); font-weight: 650 }
+.fp-options { grid-template-columns: minmax(0,1fr); gap: 16px }
+.fp-options select { font: 13px/1.6 var(--mono); text-overflow: ellipsis }
+#fp-mode { font-family: inherit }
+.fp-notes { display: grid; gap: 9px; overflow-wrap: anywhere }
+.fp-notes p, #fp-usage, .fp-rule p, #fp-candidates p { font-size: 13px; line-height: 1.75 }
+.fp-notes h2 { margin-top: 0 }
+.fp-notes small { font-size: 12px; color: var(--muted) }
+#fp-dialog pre { font: 13px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; background: var(--soft); color: var(--pine) }
+.fp-results { overflow: hidden; font-variant-numeric: tabular-nums }
+.fp-summary, .fp-map, .fp-rank { padding: 23px 29px }
+.fp-summary { background: #eaf3ec; border-left: 4px solid var(--green) }
+.fp-summary .kicker, .fp-summary h2 { color: var(--pine) }
+.fp-summary h2 { margin: 7px 0 }
+.fp-results[data-result=different] .fp-summary { background: #fdf1e9; border-left-color: var(--seal) }
+.fp-results[data-result=different] .fp-summary :is(.kicker, h2) { color: #9b3523 }
+.fp-results:is([data-result=ambiguous], [data-result=inconclusive]) .fp-summary { background: #f0f0e9; border-left-color: #776b4e }
+#fp-explain { color: #415653; font-size: 14px; overflow-wrap: anywhere }
+#fp-caution { font-size: 13px; font-weight: 600; margin-top: 7px; color: #87351f }
+.fp-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 19px }
+.fp-values > div + div { padding-left: 17%; border-left: 1px solid #2f4f452c }
+.fp-values b { display: block; font: 600 21px/1.55 var(--mono); color: var(--text) }
+.fp-values small { font-size: 12px }
+.fp-line { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline }
+.fp-line small { margin-left: auto }
+#fp-grid { display: grid; grid-template-columns: 35px repeat(8, minmax(0,1fr)); align-items: center; gap: 6px; margin: 16px 0 10px }
+#fp-grid.quick { grid-template-columns: 35px repeat(4,minmax(0,1fr)) }
+#fp-grid span { text-align: center; font-size: 12px; color: var(--muted) }
+#fp-grid button { border: 0; border-radius: 4px; padding: 9px 0; font: 13px/1.2 var(--mono); position: relative }
+#fp-grid button:hover, #fp-grid [aria-pressed=true] { outline: 2px solid #143b32; outline-offset: 2px; z-index: 1 }
+#fp-grid [aria-pressed=true] { font-weight: bold }
+.fp-key { display: flex; align-items: center; justify-content: end; gap: 3px; font-size: 11px; color: var(--muted) }
+.fp-key i { width: 18px; height: 8px; border-radius: 1px }
+.fp-key span { padding: 0 4px }
+.fp-key i:nth-of-type(1), #fp-grid [data-bin="0"] { background: #e5efe9; color: #335b50 }
+.fp-key i:nth-of-type(2), #fp-grid [data-bin="1"] { background: #bad8c9; color: #1e463d }
+.fp-key i:nth-of-type(3), #fp-grid [data-bin="2"] { background: #f4dbbc; color: #783f22 }
+.fp-key i:nth-of-type(4), #fp-grid [data-bin="3"] { background: #d68762; color: #411a0e }
+.fp-key i:nth-of-type(5), #fp-grid [data-bin="4"] { background: #a5412d; color: #fff }
+#fp-detail { margin-top: 16px; padding-top: 17px; border-top: 1px solid var(--line); font-size: 14px }
+#fp-detail .fp-line bdi { overflow-wrap: anywhere }
+.fp-frequencies { display: grid; gap: 5px; margin-top: 15px; font-size: 13px }
+.fp-frequencies > div { display: grid; grid-template-columns: minmax(0,.9fr) repeat(2,minmax(0,1.45fr)); gap: 18px; align-items: center }
+.fp-frequencies small { margin: 0; font-weight: 600 }
+.fp-frequencies bdi { overflow-wrap: anywhere }
+.fp-frequencies .fp-ref { color: var(--green) }
+.fp-frequencies .fp-seen { color: var(--seal) }
+.fp-frequencies span { display: flex; align-items: center; gap: 6px }
+.fp-frequencies b { min-width: 18px; font-size: 12px; font-weight: 500 }
+.fp-frequencies meter { width: 100%; min-width: 0; height: 16px; color: inherit; appearance: none; border: 0; background: transparent }
+.fp-frequencies meter::-webkit-meter-bar { background: #efefea; border: 0; border-radius: 2px }
+.fp-frequencies meter::-webkit-meter-optimum-value { background: currentColor; border-radius: 2px }
+.fp-frequencies meter::-moz-meter-bar { background: currentColor }
+.fp-rank, .fp-rule { border-top: 1px solid var(--line) }
+#fp-candidates { margin-top: 14px; font-size: 14px }
+#fp-candidates > div { display: grid; grid-template-columns: 24px minmax(0,1fr) auto 68px; gap: 10px; align-items: baseline; padding: 6px 0 }
+#fp-candidates bdi { overflow-wrap: anywhere }
+#fp-candidates b { font: 500 14px var(--mono); text-align: right }
+#fp-candidates .fp-retained { font-weight: 650; color: var(--green) }
+.fp-rule { padding: 18px 29px; color: var(--muted) }
+.fp-rule summary { cursor: pointer; font-size: 14px; color: var(--green); font-weight: 550 }
+.fp-rule p { margin-top: 10px }
+@media (min-width: 1041px) {
+  nav { gap: 17px; margin-left: 29px }
+  nav a { font-size: 14px; white-space: nowrap }
+  #help-open { margin-left: 10px }
+}
+@media (min-width: 746px) and (max-width: 1040px) {
+  nav { justify-content: space-between; gap: 9px }
+}
+@media (max-width: 865px) {
+  #fingerprint aside { grid-template-columns: minmax(0,1fr) }
+  #fingerprint .columns { display: flex; flex-direction: column; align-items: stretch }
+  #fingerprint aside { display: contents }
+  .fp-notes { order: 3 }
+  .fp-summary, .fp-map, .fp-rank, .fp-rule { padding: 18px }
+}
+@media (max-width: 745px) {
+  nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 3px; height: auto; padding-bottom: 4px }
+  nav a { font-size: 13px; padding: 8px 0; white-space: nowrap }
+}
+@media (max-width: 590px) {
+  .fp-values b { font-size: clamp(13px,3.6vw,18px) }
+  .fp-values small { font-size: 11px }
+  .fp-values > div + div { padding-left: 9% }
+  .fp-line { gap: 3px 8px }
+  .fp-line small { margin-left: 0; font-size: 12px }
+  .fp-map { padding-inline: 12px }
+  #fp-grid { grid-template-columns: 26px repeat(8, minmax(0,1fr)); gap: 5px 4px }
+  #fp-grid span { font-size: 11px }
+  #fp-grid button { font-size: 11px }
+  #fp-grid button:hover, #fp-grid [aria-pressed=true] { outline-offset: 1px }
+  #fp-candidates > div { grid-template-columns: 14px minmax(0,1fr) auto 48px; gap: 5px }
+  #fp-candidates small, #fp-candidates b, #fp-candidates bdi { font-size: 12px }
+  .fp-frequencies > div { gap: 9px }
+}
+@media (max-width: 365px) {
+  nav a { font-size: 12px }
+  .fp-summary, .fp-rank, .fp-rule { padding: 14px }
+  .fp-map { padding-inline: 8px }
+  #fp-grid button { font-size: 10px }
+  #fp-grid span { font-size: 10px }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

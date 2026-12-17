@@ -1,14 +1,14 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "corpusVersion": "rs-mini-2026-12-17.1",
-  "measuredUtc": "2026-12-17T03:50:38.338Z",
+  "measuredUtc": "2026-12-17T06:41:03.987Z",
   "runtime": "v24.19.0",
   "controls": [
     {
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "normal",
-      "started": 1797479438276,
+      "started": 1797489663927,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -32,7 +32,7 @@
           "model": "match",
           "behavior": "match",
           "simulationMicros": 180,
-          "elapsedMs": 4
+          "elapsedMs": 3
         },
         {
           "sample": "reasoning",
@@ -72,7 +72,7 @@
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "alias",
-      "started": 1797479438296,
+      "started": 1797489663948,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -87,7 +87,7 @@
       "modelMatches": 0,
       "durationMs": {
         "p50": 4,
-        "p95": 6
+        "p95": 5
       },
       "results": [
         {
@@ -96,7 +96,7 @@
           "model": "different",
           "behavior": "match",
           "simulationMicros": 180,
-          "elapsedMs": 4
+          "elapsedMs": 3
         },
         {
           "sample": "reasoning",
@@ -112,7 +112,7 @@
           "model": "different",
           "behavior": "match",
           "simulationMicros": 220,
-          "elapsedMs": 3
+          "elapsedMs": 4
         },
         {
           "sample": "context",
@@ -120,7 +120,7 @@
           "model": "different",
           "behavior": "match",
           "simulationMicros": 1826,
-          "elapsedMs": 6
+          "elapsedMs": 4
         },
         {
           "sample": "tool",
@@ -128,7 +128,7 @@
           "model": "different",
           "behavior": "match",
           "simulationMicros": 214,
-          "elapsedMs": 4
+          "elapsedMs": 5
         }
       ]
     },
@@ -136,7 +136,7 @@
       "kind": "relaysignet.synthetic-check.v1",
       "corpusVersion": "rs-mini-2026-12-17.1",
       "scenario": "wrong-answer",
-      "started": 1797479438318,
+      "started": 1797489663968,
       "comparison": "fixed-exact-reference",
       "actualCostMicros": 0,
       "networkCalls": 0,
@@ -160,7 +160,7 @@
           "model": "match",
           "behavior": "different",
           "simulationMicros": 188,
-          "elapsedMs": 4
+          "elapsedMs": 3
         },
         {
           "sample": "reasoning",

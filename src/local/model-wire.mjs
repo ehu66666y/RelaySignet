@@ -2,7 +2,9 @@ import { decode, insist, MAX_BYTES, parseInput, Refusal } from '../core/codec.mj
 
 // A single non-streaming POST. No cookies, redirects, proxy agents,
 // automatic retries, tool execution, HTTP diagnostics or error body echo.
-export function modelPost(transport, options, body, deadlineMs) {
+export function modelPost(transport, options, body, deadlineMs, openRouter = false) {
+  insist(!openRouter || options.hostname === 'openrouter.ai', 'UNSUPPORTED_ORIGIN')
+  const path = openRouter ? '/api/v1/chat/completions' : '/v1/chat/completions'
   const raw = Buffer.from(JSON.stringify(body))
   return new Promise((resolve, reject) => {
     let timer
@@ -14,7 +16,7 @@ export function modelPost(transport, options, body, deadlineMs) {
       reject(new Refusal('MODEL_UNAVAILABLE'))
     }
     const req = transport({
-      ...options, path: '/v1/chat/completions', method: 'POST', agent: false,
+      ...options, path, method: 'POST', agent: false,
       headers: { ...options.headers, 'content-type': 'application/json', 'content-length': raw.length,
         accept: 'application/json', 'accept-encoding': 'identity', connection: 'close' }
     }, res => {

@@ -1,6 +1,6 @@
 {
-  "version": "0.5.0",
-  "measuredUtc": "2026-12-17T03:50:44.346Z",
+  "version": "0.6.0",
+  "measuredUtc": "2026-12-17T06:41:09.464Z",
   "runtime": "v24.19.0",
   "kind": "rs-public-kit-audit.v1",
   "hardwareProof": false,

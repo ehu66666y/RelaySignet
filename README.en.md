@@ -5,15 +5,15 @@
 
 > **A properly deployed AI relay with independent client verification through RelaySignet can substantially increase your confidence in the specific route you verified.**
 
-RelaySignet checks relay addresses and sensitive text on your device. Compare model identifiers, parameters and charges with signed receipts. When a connected observer reports access or an export, the client verifies the event and shows a persistent warning.
+**The relay says GPT-5.4. Do its responses behave like GPT-5.4?** Check model names, parameters and charges in receipts, then compare independently collected responses. RelaySignet also reviews addresses, redacts sensitive logs and verifies access or export events from a connected observer.
 
-The [privacy and security guide](docs/security.md) covers **63 issues in 9 areas**, from accidental cookie disclosure to shared subscription exports, agent tools and billing disputes.
+[Fingerprint study](docs/fingerprint.md) · [Privacy guide](docs/security.md) · [Billing](docs/quickstart.md#bill) · [Incident response](docs/incident.md)
 
 <a id="start"></a>
 
-## Try it locally
+## Replay a model switch
 
-Use [Node.js 24+](https://nodejs.org/en/download). Download the [latest release](https://github.com/ehu66666y/RelaySignet/releases/latest) and run `RelaySignet.cmd` on Windows, or start from source.
+Use [Node.js 24+](https://nodejs.org/en/download). Download and extract the [latest release](https://github.com/ehu66666y/RelaySignet/releases/latest), then run `RelaySignet.cmd` on Windows. To start from source, use the following commands.
 
 ```sh
 git clone https://github.com/ehu66666y/RelaySignet.git
@@ -21,30 +21,36 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-Open the loopback address printed by the command. The interface is in Chinese.
+Open the loopback address and choose **模型指纹 → 公开回放**. The Chinese interface starts with a GPT-5.4 claim and 192 held-out GPT-5.4 mini responses. Select a cell to compare answer frequencies. To repeat this example in the terminal, run
 
-- **Prepare a support ticket.** Paste synthetic logs in **发送前检查**, mark additional text and choose **保存遮盖稿** to review the exact text file. [Walkthrough](docs/safety-checks.md#text)
-- **Check a new URL.** Open **核对中转地址** to compare a configured address with an independently obtained reference. [Address checks](docs/safety-checks.md#address)
-- **See an export alert.** Choose **隐私告警 → 打开模拟站主窗口**. Click **导出密文** in the second window. [Operator drill](docs/alerts.md#try)
+```sh
+node bin/relaysignet.mjs fingerprint --claim openai/gpt-5.4 --replay openai/gpt-5.4-mini
+```
 
-## What can I verify?
+The offline library covers **148 model labels, 4 languages and 32 probes** from [PAMELA](https://doi.org/10.5281/zenodo.21278557). You can also [collect public probes on an authorized endpoint](docs/fingerprint.md#sample) or [compare two independent captures](docs/fingerprint.md#pair).
 
-| Question | Evidence or action | Guide |
+[Interface](docs/assets/fingerprint.png) · [Holdout results](docs/fingerprint.md#results) · [Data attribution](data/fingerprint/README.md)
+
+## What to check
+
+| When | What you can do | Guide |
 | --- | --- | --- |
-| What might my logs expose? | Local redaction of common credentials, paths and signed links. Review embedded resources and tool instructions. | [Text review](docs/safety-checks.md) |
-| Can a subscription owner retrieve code? | Compare live reads and exports in a simulated account, then inspect authorized test exports locally. | [Account experiment](docs/native-audit.md) |
-| Did a relay rewrite the request? | Verify supported receipts and compare model IDs, prompts, context and parameters. | [Worked example](examples/README.md) |
-| Do the charges add up? | Reconcile reported usage, cache prices, multipliers and debits. | [Billing](docs/quickstart.md#bill) |
-| Who accessed the data? | Distinguish requests, denials, reads, ciphertext exports and plaintext exports from a pinned observer. | [Alerts](docs/alerts.md#integrate) · [Incident response](docs/incident.md) |
+| Choosing a relay | Compare the host, port and path. Review account recovery, history and exports. | [Address checks](docs/safety-checks.md) · [Account controls](docs/account.md) |
+| Sharing logs | Review credentials, cookies and signed links before saving a redacted copy. | [Text review](docs/safety-checks.md#text) |
+| Checking a model | Compare model IDs and parameter changes in a receipt, then test behavior on separate samples. | [Receipt example](examples/README.md) · [Results](docs/fingerprint.md#report) |
+| Reviewing charges | Reconcile usage, cache pricing, multipliers and debits. | [Billing](docs/quickstart.md#bill) |
+| Investigating an alert | Distinguish access requests, denials, reads and exports. Check gaps in the observer feed. | [Alerts](docs/alerts.md) · [Response](docs/incident.md) |
 
-## Architecture
+The searchable [security guide](docs/security.md) covers **63 issues in 9 areas**, including shared accounts, tool permissions and retention.
 
-The client checks configuration and drafts locally and protects saved originals with AES-GCM. A separate verifier checks Ed25519 signatures, the observer channel, session challenge and sequence. The local gateway lab compares Responses, Messages and Chat Completions over loopback TLS against different simulated account permissions.
+## How the checks work
 
-[Architecture and trust boundaries](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Operator guide](docs/operator.md) · [Historical attestation checks](docs/nitro.md) · [Validation](docs/validation.md)
+The client checks observer signatures, session binding and sequence numbers. The gateway lab uses loopback TLS to compare requests and receipts across simulated accounts. A separate statistical test compares answer distributions with the public reference library or a trusted capture. Each result retains its own scope.
 
-## Explore and contribute
+[Architecture](docs/architecture.md) · [Protocol](docs/protocol.md) · [Historical attestation](docs/nitro.md) · [Validation](docs/validation.md)
 
-The lab draws on account scheduling in [Sub2API](https://github.com/Wei-Shaw/sub2api), model mapping in [New API](https://github.com/QuantumNous/new-api) and gateway hooks in [LiteLLM](https://github.com/BerriAI/litellm). Read the [source walkthrough](docs/relay-internals.md) and [design credits](docs/references.md).
+## Reproduce and contribute
 
-[FAQ](docs/faq.md) · [Release verification](docs/releases.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [MIT](LICENSE) · [Fixture license](test/fixtures/nitro/README.md)
+The gateway experiments draw on [Sub2API](https://github.com/Wei-Shaw/sub2api), [New API](https://github.com/QuantumNous/new-api) and [LiteLLM](https://github.com/BerriAI/litellm). The fingerprint comparison adapts [Tomáš Bruckner's multilingual probe design](https://arxiv.org/abs/2607.10252) with an independent implementation and validation protocol.
+
+[FAQ](docs/faq.md) · [Design credits](docs/references.md) · [Release verification](docs/releases.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [MIT software](LICENSE) · [CC BY 4.0 data](data/fingerprint/README.md) · [Other fixtures](test/fixtures/nitro/README.md)

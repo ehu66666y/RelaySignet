@@ -40,6 +40,8 @@
       <a href="#account">账号权限</a>
       <a href="#lab">回执实验室</a>
       <a href="#verify">离线验签</a>
+      <a href="#fingerprint">模型指纹</a>
+      <a href="#security">安全指南</a>
     </nav>
     <div class="status"><span class="led"></span>仅本机运行</div>
     <button type="button" id="alerts-open" class="border" aria-haspopup="dialog">
@@ -308,7 +310,8 @@
   <section id="lab" class="page" hidden>
     <div class="intro"><div><p class="kicker">05 &nbsp; / &nbsp; SYNTHETIC LAB</p>
       <h1>回执实验室</h1><p>使用内置合成题模拟中转。不会读取编辑框、调用外部服务或使用订阅额度。</p></div>
-      <button id="bill-open" class="border"><svg><use href="#i-note"/></svg>复算已有账单</button></div>
+      <div class="actions fp-actions"><a class="inline-link" href="#fingerprint">核对模型指纹<svg><use href="#i-arrow"/></svg></a>
+      <button id="bill-open" class="border"><svg><use href="#i-note"/></svg>复算已有账单</button></div></div>
     <div class="columns reverse">
       <aside>
         <div class="paper pad stack">
@@ -337,7 +340,8 @@
 
   <section id="verify" class="page" hidden>
     <div class="intro"><div><p class="kicker">06 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
-      <h1>离线验签</h1><p>请使用本机原先保存的核对文件。拒绝仅凭回执附带的公钥建立信任。</p></div></div>
+      <h1>离线验签</h1><p>请使用本机原先保存的核对文件。拒绝仅凭回执附带的公钥建立信任。</p></div>
+      <a class="button border" href="#fingerprint">另取样本核对模型指纹<svg><use href="#i-arrow"/></svg></a></div>
     <div class="columns reverse">
       <aside>
         <div class="paper pad stack">
@@ -354,9 +358,76 @@
         <button id="share-report" class="border exports" hidden>下载脱敏摘要</button></div>
     </div>
   </section>
+  <section id="fingerprint" class="page" hidden>
+    <div class="intro">
+      <div><p class="kicker">07 &nbsp; / &nbsp; MODEL FINGERPRINT</p>
+        <h1>模型指纹</h1><p>比较一批回答的分布，检查它与声明的模型有多接近。数据只在本机处理。</p></div>
+      <div class="actions fp-actions">
+        <button class="plain" id="fp-info" disabled><svg><use href="#i-question"/></svg>如何采样</button>
+        <button class="border" id="fp-save" disabled><svg><use href="#i-download"/></svg>导出核对报告</button>
+      </div>
+    </div>
+    <div class="columns reverse">
+      <aside>
+        <div class="paper pad stack fp-options">
+          <h2>选择对照方式</h2>
+          <div class="fp-switch" role="group" aria-label="对照方式">
+            <button data-fp="replay" aria-pressed="true">公开回放</button>
+            <button data-fp="file" aria-pressed="false">我的采样</button>
+            <button data-fp="pair" aria-pressed="false">双端对照</button>
+          </div>
+          <label id="fp-claim-label">中转站声明的模型<select id="fp-claim"></select></label>
+          <label id="fp-actual-label">公开样本的实际标签<select id="fp-actual"></select></label>
+          <label id="fp-mode-label">回放规模<select id="fp-mode">
+            <option value="full">完整 · 4 种语言 / 192 次回答</option>
+            <option value="quick">快速 · 中英文 / 48 次回答</option>
+          </select></label>
+          <label id="fp-base-label" hidden>可信参考端 · 每题 12 次<input type="file" id="fp-base" accept=".json"></label>
+          <label id="fp-file-label" hidden>待核对端 · 每题 6 次<input type="file" id="fp-file" accept=".json"></label>
+          <button class="solid wide" id="fp-run" disabled><svg><use href="#i-run"/></svg>核对行为指纹</button>
+          <p id="fp-usage"></p>
+        </div>
+        <div class="paper pad reading fp-notes">
+          <p class="kicker">PAMELA &nbsp; / &nbsp; MAIN-02</p>
+          <h2 id="fp-library">公开参考库</h2>
+          <p>2026 年 7 月 6–8 日，作者经 OpenRouter 采集。按每道题的时间顺序分开建库和回放。标签来自采集记录。</p>
+          <p id="fp-origin"></p>
+          <p>行为相近不能证明模型权重或单次路由。指纹、回执和隐私结论单独显示。</p>
+          <small>© Tomáš Bruckner · CC BY 4.0<br>整理及重算 · 10.5281/zenodo.21278557</small>
+        </div>
+      </aside>
+      <div>
+        <div class="paper pad" id="fp-message" role="status">正在核对本机指纹库…</div>
+        <section class="paper fp-results" id="fp-result" hidden>
+          <div class="fp-summary">
+            <p class="kicker" id="fp-context"></p>
+            <h2 class="big" id="fp-title" aria-live="polite"></h2>
+            <p id="fp-explain"></p>
+            <p id="fp-caution" hidden></p>
+            <div class="fp-values" id="fp-values"></div>
+          </div>
+          <div class="fp-map">
+            <div class="fp-line"><h2>逐题差异</h2><small>选中格子，查看两组回答</small></div>
+            <div id="fp-grid" role="group" aria-label="各题的分布差异"></div>
+            <div class="fp-key"><span>相近</span><i></i><i></i><i></i><i></i><i></i><span>差异大</span></div>
+            <div id="fp-detail" aria-live="polite"></div>
+          </div>
+          <div class="fp-rank" id="fp-ranking">
+            <div class="fp-line"><h2>距离最近的参考</h2><small>JS 散度越小，回答分布越接近</small></div>
+            <div id="fp-candidates"></div>
+          </div>
+          <details class="fp-rule"><summary>怎么看这些数字？</summary>
+            <p>每道题比较 12 次参考回答和 6 次待核对回答。JS 散度取所有题的平均值，范围 0 到 1。p 值来自 1,999 次分题置换检验，不能当成真品概率。</p>
+            <p>声明标签 p ≤ 0.01 时标为偏离。仅有它未被排除且 p &gt; 0.05 时标为接近，其余情况标为难以区分。双端对照只报告是否发现差异。</p>
+            <p>日期、系统提示、缓存、推理配置和供应商都可能影响分布。多次改选模型后出现的匹配只供探索。少量换模容易漏检。</p>
+          </details>
+        </section>
+      </div>
+    </div>
+  </section>
   <section id="security" class="page" hidden>
     <div class="intro">
-      <div><p class="kicker">SECURITY GUIDE</p>
+      <div><p class="kicker">08 &nbsp; / &nbsp; SECURITY GUIDE</p>
         <h1>隐私与安全指南</h1><p>沿着一次中转查找风险，展开查看当前措施和下一步。</p></div>
       <a class="button border" href="#check">返回发送前检查</a>
     </div>
@@ -377,6 +448,15 @@
   </section>
 </main>
 <footer class="wrap"><span>RelaySignet <span id="version"></span></span><a class="inline-link" href="#security">隐私与安全指南</a><span>本地处理 · 无云端同步 · 不自动保存</span></footer>
+<dialog id="fp-dialog" class="inspect-dialog" aria-labelledby="fp-dialog-heading">
+  <div class="row"><h2 id="fp-dialog-heading">如何取得自己的样本</h2><button class="plain push" data-close>关闭</button></div>
+  <p>公开回放直接使用已收录的回答，不联网、不计费。选「我的采样」可导入独立命令生成的 .rsfp.json 文件。</p>
+  <p>在项目目录预览全部问题和请求数，以下命令不会发送请求。</p>
+  <pre>node bin/fingerprint-probe.mjs --mode quick</pre>
+  <p>实际采样需要有权使用的接口和专用密钥。快速模式会发出 48 个请求，完整模式 192 个，参考端建库另需双倍请求。只向你选择的站点发送密钥、模型名和固定公开题，可能产生费用。</p>
+  <p>若公开库没有目标版本，选「双端对照」，导入同模式的可信参考端和待核对端文件。两个文件的来源和采集条件需自行核实。</p>
+  <p>详细命令、费用限制与误判记录见项目目录中的 <code>docs/fingerprint.md</code>。</p>
+</dialog>
 
 <dialog id="endpoint-dialog" class="inspect-dialog" aria-labelledby="endpoint-heading">
   <div class="row">

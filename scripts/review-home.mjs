@@ -37,7 +37,7 @@ export function checkRewrite(previous, current, name) {
 
 export function checkHome(name, text, guide) {
   for (const link of ['docs/security.md', 'docs/incident.md', 'docs/architecture.md',
-    'docs/safety-checks.md', 'CHANGELOG.md', 'SECURITY.md', 'LICENSE']) {
+    'docs/safety-checks.md', 'docs/fingerprint.md', 'CHANGELOG.md', 'SECURITY.md', 'LICENSE']) {
     assert(text.includes('](' + link + ')') || text.includes('href="' + link + '"'), name + ' missing ' + link)
   }
   assert(!/^##[^\n]*\bv?\d+\.\d+\.\d+/imu.test(text), name + ' · put version entries in CHANGELOG.md')

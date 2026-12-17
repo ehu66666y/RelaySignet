@@ -25,15 +25,15 @@
 > [!IMPORTANT]
 > **采用 RelaySignet、正确部署并通过用户端独立验证的 AI 中转站，可以大幅提升你对受保护线路的信任程度。**
 
-发送前，RelaySignet 帮你检查中转地址和敏感内容。收到回答后，你可以用签名回执核对模型标识、参数和费用。独立审计源报告站主读取正文或导出记录时，客户端会立即验签并提醒。
+**中转站说用的是 GPT-5.4，回答也像它吗？** RelaySignet 把模型名、参数和收费写在一份核对报告里，再用独立的回答样本检查行为。你还可以在本机检查地址、清理日志、查看账号权限，接收经过验签的访问与导出提醒。
 
-[隐私与安全指南](docs/security.md)收录 **9 类 63 项问题**。从一条报错里的 Cookie，到共享订阅账号能否回看代码，每项都有检查方法或处理建议。
+[模型指纹与实测](docs/fingerprint.md) · [隐私与安全指南](docs/security.md) · [费用复算](docs/quickstart.md#bill) · [收到告警后怎么办](docs/incident.md)
 
 <a id="start"></a>
 
-## 先在自己的设备上试一次
+## 先试一次换模对照
 
-需要 [Node.js 24+](https://nodejs.org/en/download)。[下载最新版](https://github.com/ehu66666y/RelaySignet/releases/latest)并解压，Windows 用户可双击 `RelaySignet.cmd`。也可以从源码启动。
+准备 [Node.js 24+](https://nodejs.org/en/download)，[下载最新版](https://github.com/ehu66666y/RelaySignet/releases/latest)并解压。Windows 用户可以双击 `RelaySignet.cmd`。也可以从源码启动。
 
 ```sh
 git clone https://github.com/ehu66666y/RelaySignet.git
@@ -41,36 +41,40 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-打开终端显示的本机地址，选一个场景上手。
+打开终端显示的本机地址，进入 **模型指纹 → 公开回放**。把声明设为 GPT-5.4，用 GPT-5.4 mini 的 192 次公开回答做对照。点击彩色格子，查看每个答案出现了几次。再将两边选成同一型号，比较结果。
 
-- **发工单前清理日志**　打开「发送前检查」，粘贴示例报错，选中要补遮的文字，点「保存遮盖稿」核对副本。[示例与操作](docs/safety-checks.md#text)
-- **换一家中转站**　点「核对中转地址」，试试相似域名，再到「账号权限」核对找回、历史、文件和导出。[地址比对](docs/safety-checks.md#address) · [账号检查](docs/account.md)
-- **看一次导出警告**　打开右上角「隐私告警」，在模拟站主窗口点「导出密文」，观察用户页的常驻提醒。[双窗口演练](docs/alerts.md#try)
+指纹库由 [PAMELA 公开采集记录](https://doi.org/10.5281/zenodo.21278557)整理而来，收录 **148 个模型标签、4 种语言、32 组问题**。公开回放在本机运行。也可以[采集获授权线路的样本](docs/fingerprint.md#sample)，或[与自己的可信参考端比较](docs/fingerprint.md#pair)。
 
-## 一次中转，哪些地方可以核对
+[查看实际界面](docs/assets/fingerprint.png) · [逐项验证结果](docs/fingerprint.md#results) · [数据及许可](data/fingerprint/README.md)
 
-| 你想知道什么 | RelaySignet 提供什么 | 入口 |
+## 从发送前到结算后
+
+| 场景 | 你可以核对什么 | 操作指南 |
 | --- | --- | --- |
-| 发送出去的内容里有什么 | 标出个人信息、密钥、Cookie、用户目录与签名链接，提示嵌入图片和工具指令 | [本机检查](docs/safety-checks.md) · [加密保存](docs/quickstart.md#editor) |
-| 站主能从哪里读回代码 | 按权限对照实时读取、历史和导出，在本机检查授权测试文件中的随机标记 | [共享订阅池](docs/subscription-pools.md) · [复测导出](docs/native-audit.md#markers) |
-| 模型、提示词或参数变了吗 | 离线验签，对照请求、上游标识和页面显示，逐项列出提示、上下文和推理参数差异 | [验签样本](examples/README.md) · [回执字段](docs/protocol.md) |
-| 实际扣款与报价一致吗 | 分开列出用量、单价、缓存、倍率和实扣金额，逐项复算差额 | [账单复算](docs/quickstart.md#bill) |
-| 谁申请、读取或导出了数据 | 区分申请、拒绝、明文读取、密文导出和明文导出，提示审计中断与记录缺口 | [告警接入](docs/alerts.md#integrate) · [应急步骤](docs/incident.md) |
+| 换一家中转站 | 比对域名、端口与路径，检查谁控制上游账号、找回邮箱及历史导出 | [地址检查](docs/safety-checks.md) · [账号权限](docs/account.md) |
+| 提交代码或排障工单 | 识别个人信息、密钥、Cookie 和临时链接，保存遮盖稿或加密原稿 | [日志清理](docs/safety-checks.md#text) · [本机保存](docs/quickstart.md#editor) |
+| 怀疑模型被换 | 对照回执中的请求、转发、返回和展示标识，查看提示词、上下文及参数变化，再独立核对行为指纹 | [验签示例](examples/README.md) · [指纹报告](docs/fingerprint.md#report) |
+| 账单超出预期 | 按用量、缓存、倍率和单价复算，列出报价与实扣的差额 | [账单复算](docs/quickstart.md#bill) |
+| 发现异常访问 | 独立审计源报告后，客户端立即验签并提醒。可区分访问申请、拒绝、正文读取、密文及明文导出 | [双窗口演练](docs/alerts.md#try) · [接入审计源](docs/alerts.md#integrate) |
 
-## 工作原理
+[隐私与安全指南](docs/security.md)按请求经过的环节整理了 **9 类 63 项问题**。在客户端打开「安全指南」，可以直接搜索共享缓存、文件留存、工具权限或备份等风险及处理步骤。
 
-![用户在本机检查文本和地址。客户端独立验证审计源的签名事件，从本机中转实验取得回执并核对模型和费用。](docs/assets/overview.svg)
+## 三种证据怎样汇合
 
-**独立客户端**用本机规则检查文本和配置，使用 AES-GCM 保存加密原稿。**签名告警**用 Ed25519 核对事件来源、用户通道与会话。**中转实验**用本机 TLS 连接重放 Responses、Messages 和 Chat Completions 请求，对比不同账号权限下的可见内容。
+![独立客户端分别查看访问告警、回执差异和模型行为。](docs/assets/overview.svg)
 
-[架构与信任边界](docs/architecture.md) · [原生请求实验](docs/native-audit.md) · [硬件证明核验](docs/nitro.md) · [模型对照方法](docs/evaluation.md) · [测试记录](docs/validation.md)
+- **访问记录**由客户端核对 Ed25519 签名、用户通道和会话序号。独立审计源失联或事件缺失时也会提示。
+- **请求回执**可离线验签。本机实验用 TLS 重放 Responses、Messages 和 Chat Completions，对照网关、订阅账号与导出文件能看到的内容。
+- **行为指纹**按题比较回答频次，用置换检验衡量差异。报告分别列出声明模型、相近候选与容易混淆的情况。
 
-## 深入了解与参与
+[系统架构](docs/architecture.md) · [原生请求实验](docs/native-audit.md) · [硬件证明核验](docs/nitro.md) · [完整验证记录](docs/validation.md)
 
-- **使用者**　[基础问答](docs/faq.md) · [本机代理](docs/quickstart.md#guard) · [私密工作台](docs/private-work.md) · [风险目录](docs/security.md)
-- **运营者**　[站方接入](docs/operator.md) · [独立审计](docs/alerts.md#wire) · [账号权限](docs/account.md) · [事故处置](docs/incident.md)
-- **开发者**　[真实网关源码分析](docs/relay-internals.md) · [威胁模型](docs/threat-model.md) · [核对发布包](docs/releases.md) · [贡献指南](CONTRIBUTING.md)
+## 继续使用或参与开发
 
-项目参考了 [Sub2API](https://github.com/Wei-Shaw/sub2api) 的账号调度、[New API](https://github.com/QuantumNous/new-api) 的模型映射和 [LiteLLM](https://github.com/BerriAI/litellm) 的网关钩子，将相应场景整理为可复现实验。[设计来源与致谢](docs/references.md)
+- **日常使用**　[常见问题](docs/faq.md) · [本机代理](docs/quickstart.md#guard) · [私密工作台](docs/private-work.md) · [风险目录](docs/security.md)
+- **站方接入**　[接口规范](docs/operator.md) · [告警协议](docs/alerts.md#wire) · [订阅池权限](docs/subscription-pools.md) · [事件处置](docs/incident.md)
+- **独立复核**　[真实网关源码分析](docs/relay-internals.md) · [重建指纹库](data/fingerprint/README.md) · [核验发布包](docs/releases.md) · [贡献指南](CONTRIBUTING.md)
 
-[更新记录](CHANGELOG.md) · [安全报告](SECURITY.md) · [MIT 许可证](LICENSE) · [测试样本许可](test/fixtures/nitro/README.md)
+中转实验借鉴了 [Sub2API](https://github.com/Wei-Shaw/sub2api) 的账户调度、[New API](https://github.com/QuantumNous/new-api) 的模型映射和 [LiteLLM](https://github.com/BerriAI/litellm) 的网关钩子。行为指纹采用 [Tomáš Bruckner 的多语言探测思路](https://arxiv.org/abs/2607.10252)，在本项目独立实现比较和复测。[设计来源与致谢](docs/references.md)
+
+[更新记录](CHANGELOG.md) · [安全报告](SECURITY.md) · [MIT 软件许可](LICENSE) · [指纹数据 CC BY 4.0](data/fingerprint/README.md) · [其他样本许可](test/fixtures/nitro/README.md)
