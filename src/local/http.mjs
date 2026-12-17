@@ -12,6 +12,7 @@ const files = new Map([
   ['/web/pool.mjs', 'web/pool.mjs'], ['/src/pool/cases.mjs', 'src/pool/cases.mjs'],
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/web/native.mjs', 'web/native.mjs'], ['/web/native-data.mjs', 'docs/data/native.json'],
+  ['/web/alerts.mjs', 'web/alerts.mjs'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
     'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement', 'core/markers',
@@ -31,7 +32,7 @@ export const headers = Object.freeze({
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
-    "connect-src 'none'; media-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    "connect-src 'none'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 })
 
 export function respond(res, status, value, type = 'application/json') {
@@ -93,8 +94,11 @@ export async function listenLocal(port, handler) {
   }
 }
 
-export function serve(port = 0) {
-  return listenLocal(port, async (req, res) => {
+export async function serve(port = 0, alertTrust, { lab = false } = {}) {
+  const { createAlerts } = await import('./alerts.mjs')
+  const alerts = createAlerts(alertTrust, lab)
+  const server = await listenLocal(port, async (req, res) => {
+    if (req.url.startsWith('/alerts/')) return alerts.handle(req, res)
     const file = files.get(req.url)
     if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) return respond(res, 404, { error: 'NOT_FOUND' })
     const body = await readFile(new URL('../../' + file, import.meta.url))
@@ -105,7 +109,11 @@ export function serve(port = 0) {
       return respond(res, 200, Buffer.from('export default ' + json + '\n'), mimes.mjs)
     }
     respond(res, 200, body, mimes[file.split('.').pop()])
+  }).catch(error => {
+    alerts.close()
+    throw error
   })
+  return { url: server.url, async close() { alerts.close(); await server.close() } }
 }
 
 function shape(value, required, optional = []) {

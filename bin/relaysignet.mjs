@@ -22,7 +22,7 @@ import { parseKit } from '../src/work/public.mjs'
 import { consult } from '../src/work/reference.mjs'
 
 const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' + [
-  'serve   [--port 0] [--open]             Local UI, 127.0.0.1 only',
+  'serve   [--port 0] [--open] [--alert-trust FILE]    Loopback UI with signed access alerts',
   'guard   [--port 0]                      Local /v1/chat/completions privacy check',
   'work    --task delivery [--kit FILE] --show    Local JSON fields on stdin. Prints private result',
   'work-test                               Compare full synthetic station transcripts on loopback TLS',
@@ -44,7 +44,7 @@ const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' 
   'list                                    Available lab scenarios and samples'
 ].join('\n')
 const allowed = {
-  serve: ['port', 'open'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'],
+  serve: ['port', 'open', 'alert-trust'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'],
   work: ['task', 'kit', 'show'], 'work-test': [], consult: ['show'],
   chat: ['port', 'engine-port', 'engine-model', 'trust-engine', 'kit'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
@@ -85,11 +85,17 @@ async function start(command, options) {
   const port = number(options.port, 0)
   const localToken = process.env.RELAYSIGNET_LOCAL_TOKEN
   if (command === 'guard') insist(localToken || process.stdout.isTTY, 'TTY_OR_LOCAL_TOKEN_REQUIRED')
-  const server = command === 'guard' ? await guard(port, localToken) : await serve(port)
+  const trust = options['alert-trust'] === undefined ? undefined :
+    parseInput(await readLimited(createReadStream(options['alert-trust']), 2048))
+  const server = command === 'guard' ? await guard(port, localToken) : await serve(port, trust)
   console.log('RelaySignet · ' + (command === 'guard' ? server.url + '/v1' : server.url))
   if (command === 'guard') {
     console.log('Local scan only · model = relaysignet-local')
     if (!localToken) console.log('Temporary local bearer (shown once) = ' + server.token)
+  }
+  if (command === 'serve') {
+    console.log(trust ? 'Pinned observer · Waiting for signed events from a local adapter' :
+      'No observer configured · Open Alerts in the client to run the operator drill')
   }
   console.log('No upstream · Ctrl+C to stop')
   if (options.open) {

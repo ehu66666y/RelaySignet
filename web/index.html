@@ -11,6 +11,8 @@
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2.5 6 2.5 8H3.5C3.5 15 6 14 6 9ZM10 20q2 3 4 0M12 2v1"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.6 4a1.6 1.6 0 0 1 2.8 0l8 14A1.6 1.6 0 0 1 20 20.5H4A1.6 1.6 0 0 1 2.6 18ZM12 9v5m0 3v.1"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3 8.4 8 11 5-2.6 8-5.5 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.8-5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="5.5"/><path d="M12 12 21 3m-4 4 3 3m-5-1 2 2"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 21V3h14v18l-3.5-2-3.5 2-3.5-2Z"/><path d="M9 7h6M9 11h6M9 15h3"/></symbol>
@@ -40,6 +42,9 @@
       <a href="#verify">离线验签</a>
     </nav>
     <div class="status"><span class="led"></span>仅本机运行</div>
+    <button type="button" id="alerts-open" class="border" aria-haspopup="dialog">
+      <svg><use href="#i-bell"/></svg><span>隐私告警</span><b id="alerts-count" hidden></b>
+    </button>
     <button type="button" class="plain iconbtn" id="help-open" aria-label="使用帮助"><svg><use href="#i-question"/></svg></button>
   </div>
 </header>
@@ -55,6 +60,12 @@
         <button class="plain" id="vault-open"><svg><use href="#i-up"/></svg>打开密文</button>
         <button class="border" id="vault-save"><svg><use href="#i-lock"/></svg>加密保存</button>
       </div>
+    </div>
+    <div class="trust-note">
+      <svg aria-hidden="true"><use href="#i-shield"/></svg>
+      <div><strong>采用 RelaySignet、正确部署并通过用户端独立验证的 AI 中转站，可以大幅提升你对受保护线路的信任程度。</strong>
+        <p>请核对本次连接和账号权限。仅凭站方声明或接入标志，无法证明全站安全。</p></div>
+      <button id="alerts-status" class="plain" aria-haspopup="dialog">检查告警通道</button>
     </div>
     <div class="columns">
       <div class="paper editor">
@@ -409,12 +420,48 @@
     <button type="submit" class="solid wide" id="vault-submit">保存</button>
   </form>
 </dialog>
+<aside id="alerts-popup" role="alert" aria-live="assertive" aria-atomic="true" popover="manual" hidden>
+  <svg aria-hidden="true"><use href="#i-warning"/></svg>
+  <div>
+    <p id="alerts-tag"></p>
+    <h2 id="alerts-title"></h2>
+    <p id="alerts-detail"></p>
+    <p class="alert-risks" id="alerts-risks" hidden></p>
+    <div class="actions">
+      <button class="solid" id="alerts-review">查看详情</button>
+      <button class="plain" id="alerts-ack">标为已读</button>
+    </div>
+  </div>
+</aside>
+<dialog id="alerts-dialog" aria-labelledby="alerts-heading">
+  <div class="row">
+    <div><p class="kicker">PRIVACY ALERTS</p><h2 id="alerts-heading">隐私告警</h2></div>
+    <button type="button" class="plain iconbtn push" data-close aria-label="关闭告警中心"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="observer-status">
+    <h3 id="observer-state">检查本机连接</h3>
+    <p id="observer-note"></p>
+    <p id="observer-gap" class="warn" hidden>已发现签名事件序号或前序摘要不连续。期间可能漏报，请核对独立记录。</p>
+    <p id="observer-loss" class="warn" hidden></p>
+    <p class="alert-risks" id="observer-risks" hidden></p>
+    <a class="inline-link" id="alerts-demo" href="/alerts/demo" rel="noopener noreferrer" target="_blank" hidden>打开模拟站主窗口<svg><use href="#i-arrow"/></svg></a>
+  </div>
+  <div class="row alert-history-heading">
+    <h3 id="alerts-summary">本次运行</h3>
+    <button class="plain push" id="alerts-all" disabled>全部标为已读</button>
+  </div>
+  <div id="alerts-list" aria-live="polite"></div>
+  <div class="actions alert-options"><button type="button" id="alerts-desktop" class="border">启用桌面提醒</button>
+    <span id="alerts-permission" role="status"></span></div>
+  <p class="alert-foot">提醒仅覆盖审计源能观测并报告的操作。绕过审计的私下复制可能没有信号。保留最近 64 条，不写入磁盘，关闭本机服务后清空。</p>
+</dialog>
 <dialog id="help-dialog">
   <div class="row"><h2>关于本次检查</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
   <div class="reading help">
-    <h3>谁能看到我输入的文字？</h3><p>内容在当前浏览器处理。此页只加载本机静态资源。设备管理员、浏览器扩展、输入法和屏幕录制仍可能读到文字。请使用自己信任的设备。</p>
+    <h3>谁能看到我输入的文字？</h3><p>内容在当前浏览器处理。告警通道只接收本机事件和提交已读编号。设备管理员、浏览器扩展、输入法和屏幕录制仍可能读到文字。请使用自己信任的设备。</p>
+    <h3>导出密文会通知吗？</h3><p>右上角打开「隐私告警」，在模拟站主窗口导出虚构记录即可演练。监测实际线路须先接入独立签名源。看到密文导出并不代表原文已经被解密。</p>
     <h3>没有检测结果就能安全外发吗？</h3><p>规则会漏掉身份线索，尤其是自述、项目名和组合信息。可以选中文本手动遮盖，或直接清空。原文发生变化时会清除手动范围。</p>
-    <h3>站主能看账号历史，还能怎么用？</h3><p>打开私密工作台。可只复制固定问题给中转，把返回的模板带回本机填充。私密自由对话需要你自己信任的离线引擎。不要将成稿、原文或历史发回站方。</p>
+    <h3>站主能从原厂读回内容，转发加密能防住吗？</h3><p>转发加密不改变账号权限。请在「订阅池验证」核对原文透传、实时查看和导出三条路径。当前研究版没有可供私密对话的生产线路。</p>
     <h3>共享订阅池加密以后就安全吗？</h3><p>若解密密钥在普通宿主上，站主仍能读到正文。即使普通宿主只转密文，账号端也可能有副本。订阅池验证页可以逐项查看这些受控实验。</p>
     <h3>怎样试一次模型核对？</h3><p>打开回执实验室，选择“展示同名，上游换模”。对照请求、发送、上游返回和界面四个标识。即使答案与参考相同，模型标识也可能不同。</p>
     <h3>如何保存？</h3><p>只有明确选择加密保存，才会下载包含原文的加密文件。请保管口令。回执实验室的下载只含合成数据，分享请优先使用脱敏摘要。</p>

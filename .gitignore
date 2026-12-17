@@ -18,6 +18,8 @@ node_modules/
 /public.json
 *.receipt.json
 *.trust.json
+observer.json
+*.observer.json
 *.tsbuildinfo
 .DS_Store
 Thumbs.db

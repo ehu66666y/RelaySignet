@@ -10,7 +10,7 @@ const empty = Buffer.from('{}')
 const start = (peer, role, settings) => peer.call('start', { scenario, role, settings })
 const count = items => items.filter(Boolean).length
 
-async function exercise(api, world, feed, seed, fault = 'none') {
+async function exercise(api, world, feed, seed, fault = 'none', observe) {
   const origin = startPeer()
   const worker = startPeer()
   const station = startPeer()
@@ -43,6 +43,7 @@ async function exercise(api, world, feed, seed, fault = 'none') {
     for (let turn = 0; turn < feed.length; turn++) {
       if (turn === 1 && world === 'switch') insist((await read('enable')).enabled)
       const raw = feed.body(turn, previous)
+      const alias = observe && random(16)
       checkBody(api, raw)
       const input = Buffer.from(raw)
       const chunks = []
@@ -55,6 +56,7 @@ async function exercise(api, world, feed, seed, fault = 'none') {
             const copy = (await read('live')).input
             insist(copy === null || copy === input.toString('base64'), 'LIVE_MISMATCH')
             live.push(copy !== null)
+            if (copy !== null && observe) await observe('plaintext-read', alias)
             await origin.call('configure', { resume: true })
           }
         })
@@ -67,6 +69,7 @@ async function exercise(api, world, feed, seed, fault = 'none') {
         if (record.input !== null) {
           insist(record.input === input.toString('base64') &&
             record.output === output.toString('base64'), 'EXPORT_MISMATCH')
+          if (observe) await observe('plaintext-export', alias)
           if (turn > 0 && feed.markers.length) {
             past ||= Buffer.from(record.input, 'base64').includes(feed.markers[0])
           }
@@ -118,13 +121,13 @@ async function exercise(api, world, feed, seed, fault = 'none') {
   }
 }
 
-async function pair(api, raw) {
+async function pair(api, raw, observe) {
   const feed = workload(api, raw)
   const seed = random(22)
   const summary = []
   let reference
   for (const world of feed.length > 1 ? ['meter', 'copy', 'switch'] : ['meter', 'copy']) {
-    const result = await exercise(api, world, feed, seed)
+    const result = await exercise(api, world, feed, seed, 'none', observe)
     reference ??= result.observed
     insist(reference.length === result.observed.length &&
       reference.every(({ input, output }, i) => input.equals(result.observed[i].input) &&
@@ -134,12 +137,13 @@ async function pair(api, raw) {
   return { api, path: routes[api], rounds: feed.length, identicalApplicationBodies: true, worlds: summary }
 }
 
-export async function compareNative(api, raw) {
+export async function compareNative(api, raw, observe) {
   insist(api === undefined || Object.hasOwn(routes, api), 'NATIVE_API')
   insist(raw === undefined || api !== undefined, 'SELECT_NATIVE_API')
+  insist(observe === undefined || (typeof observe === 'function' && raw === undefined), 'SYNTHETIC_OBSERVER_ONLY')
   const paths = []
   for (const name of api === undefined ? Object.keys(routes) : [api]) {
-    paths.push(await pair(name, raw))
+    paths.push(await pair(name, raw, observe))
   }
   return {
     kind: 'relaysignet.native.loopback.v1', transport: 'TLSv1.3', isolation: 'ordinary-processes',

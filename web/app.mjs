@@ -3,6 +3,7 @@ import { auditStatement } from '../src/core/statement.mjs'
 import { axes, choices, owners, preflight, products, sources } from '../src/core/account.mjs'
 import { initPool } from './pool.mjs'
 import { initNative } from './native.mjs'
+import { initAlerts, updateTitle } from './alerts.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { VERSION } from '../src/protocol/policy.mjs'
 import { benchmark } from '../src/lab/benchmark.mjs'
@@ -23,7 +24,7 @@ function navigate() {
     if (current === key || (current === 'native' && key === 'pool')) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
-  document.title = $(current).querySelector('h1').textContent + ' · RelaySignet'
+  updateTitle($(current).querySelector('h1').textContent)
   window.scrollTo(0, 0)
 }
 
@@ -228,6 +229,7 @@ $('help-open').onclick = () => $('help-dialog').showModal()
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close()
 window.addEventListener('hashchange', navigate)
 navigate()
+initAlerts()
 initEditor()
 initWork()
 initPool()

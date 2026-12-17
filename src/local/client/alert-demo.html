@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模拟站主操作 · RelaySignet</title>
+  <link rel="icon" href="/assets/relaysignet.svg">
+  <link rel="stylesheet" href="/web/style.css">
+  <script type="module" src="/alerts/demo.mjs"></script>
+</head>
+<body>
+<main class="drill">
+  <header class="row"><img width="36" height="36" alt="" src="/assets/relaysignet.svg"><strong>RelaySignet</strong><span class="chip push">仅本机演练</span></header>
+  <h1>模拟站主操作</h1>
+  <p>把这个窗口与用户端并排放置。下方操作只涉及一条随机生成的虚构记录，不接触编辑器、真实账号或导出文件。</p>
+  <section class="paper pad">
+    <p class="kicker">01　/　访问权限</p>
+    <h2>申请、拒绝与实际读取</h2>
+    <div class="actions">
+      <button class="border" data-op="access-requested">申请访问</button>
+      <button class="border" data-op="access-denied">尝试被拒的访问</button>
+      <button class="solid" data-op="plaintext-read">读取虚构正文</button>
+    </div>
+  </section>
+  <section class="paper pad">
+    <p class="kicker">02　/　记录副本</p>
+    <h2>导出记录</h2>
+    <p>密文文件只含 AES-GCM 密文、初始向量和认证标签。解密密钥留在演练进程中。</p>
+    <div class="actions">
+      <button class="solid" data-op="ciphertext-export">导出密文</button>
+      <button class="border" data-op="plaintext-export">导出虚构明文</button>
+    </div>
+  </section>
+  <section class="paper pad">
+    <p class="kicker">03　/　监测中断</p>
+    <h2>暂停签名心跳</h2>
+    <p>暂停后等待 12 秒，用户端将提示失联。恢复心跳或再做一次访问即可恢复监测。</p>
+    <div class="actions">
+      <button class="border" data-op="pause">暂停心跳</button>
+      <button class="border" data-op="resume">恢复心跳</button>
+    </div>
+  </section>
+  <p id="drill-result" role="status">等待操作。桌面上的用户页面无需刷新。</p>
+</main>
+</body>
+</html>

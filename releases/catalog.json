@@ -1,11 +1,26 @@
 {
   "format": "relaysignet.catalog.v1",
-  "latest": "0.3.0",
+  "latest": "0.4.0",
   "minimumLabRevision": 1,
   "productionRoots": [],
   "approvedProductionMeasurements": [],
   "revokedVersions": [],
   "versions": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-17",
+      "scope": "local-signed-observation-and-account-lab",
+      "protocol": "relaysignet.lab.v1",
+      "alerts": "relaysignet.observation.v1",
+      "observerRoots": [],
+      "privateIngress": false,
+      "publicKit": "opt-in-constant-prompt",
+      "privateChat": "trusted-loopback-only",
+      "native": "loopback-mock-only",
+      "nitro": "offline-historical-inspection",
+      "hardwareVerified": false,
+      "mpcTls": false
+    },
     {
       "version": "0.3.0",
       "date": "2026-12-17",

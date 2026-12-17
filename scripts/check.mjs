@@ -58,6 +58,8 @@ assert.equal(catalog.minimumLabRevision, REVISION)
 assert.deepEqual(catalog.productionRoots, [])
 assert.deepEqual(catalog.approvedProductionMeasurements, [])
 assert.equal(catalog.versions[0].privateIngress, false)
+assert.equal(catalog.versions[0].alerts, 'relaysignet.observation.v1')
+assert.deepEqual(catalog.versions[0].observerRoots, [])
 assert.equal(catalog.versions[0].publicKit, 'opt-in-constant-prompt')
 assert.equal(catalog.versions[0].privateChat, 'trusted-loopback-only')
 assert.equal(catalog.versions[0].protocol, PROFILE.protocol)
@@ -85,9 +87,16 @@ assert.doesNotMatch(html, /<(script|link|img)[^>]+(?:src|href)=["']https?:/iu)
 const ids = [...html.matchAll(/\bid="([^"]+)"/gu)].map(match => match[1])
 assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id')
 for (const icon of html.matchAll(/<use href="#([^"]+)"/gu)) assert(ids.includes(icon[1]))
-for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs']) {
+for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs', 'web/alerts.mjs']) {
   for (const match of read(f).matchAll(/\$\('([a-z-]+)'\)/gu)) assert(ids.includes(match[1]), 'Missing id ' + match[1])
 }
+const worker = read('src/local/client/alert-worker.mjs')
+assert.doesNotMatch(worker, /\b(import|WebSocket|sendBeacon|XMLHttpRequest|indexedDB|eval)\b/u)
+assert.deepEqual([...worker.matchAll(/\b(?:EventSource|fetch)\(([^,\n)]+)/gu)].map(m => m[1]),
+  ["'/alerts/events'", "'/alerts/seen'"])
+assert.doesNotMatch(read('src/local/observer.mjs'), /node:https|process\.|child_process|readFile|private-chat|demo\.mjs/u)
+assert.match(html, /大幅提升你对受保护线路的信任程度/u)
+assert.match(read('README.md'), /大幅提升你对受保护线路的信任程度/u)
 for (const file of ['assets/relaysignet.svg', 'docs/assets/architecture.svg', 'docs/assets/edition.svg',
   'docs/assets/private-work.svg', 'docs/assets/native-flow.svg']) {
   assert.doesNotMatch(read(file), /<script|<foreignObject|(?:href|src)=(?!["']#)|\son\w+=/iu)

@@ -3,7 +3,15 @@
 <p align="center">Local privacy checks and an offline receipt lab for AI relays.</p>
 <p align="center"><a href="README.md">简体中文</a> · <a href="docs/README.md">Documentation</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT</a></p>
 
-**v0.3.0 · Native API research preview.** The intended model sees the complete original prompt, code and conversation. The client handles protocol state and cryptography. No local model, preset question or template is required for this research path. This repository currently provides a loopback experiment with a synthetic origin. No production private route is authorized.
+> **A properly deployed AI relay with independent client verification through RelaySignet can substantially increase your confidence in the specific route you verified.** A logo alone establishes no protection for the rest of the site or for account history.
+
+**v0.4.0 · Privacy alerts research preview.** The intended model sees the complete original prompt, code and conversation. The client handles protocol state and cryptography. No local model, preset question or template is required for this research path. This repository currently provides a loopback experiment with a synthetic origin. No production private route is authorized.
+
+## What happens if the operator exports my data?
+
+The client displays a persistent warning as soon as it verifies an observed access request, denial, plaintext read, ciphertext export or plaintext export. The default drill uses an encrypted synthetic record. Run `node bin/relaysignet.mjs serve`, select **隐私告警 → 打开模拟站主窗口** and click **导出密文** in the second window. For the separate account access experiment, run `node scripts/observe-native.mjs` and press Enter in that terminal.
+
+[Connect an independent observer](docs/alerts.md#integrate) using `serve --alert-trust FILE`. This disables the drill. The local verifier checks the pinned key, user channel, session challenge, freshness and event chain. A lost heartbeat or a gap is visible. No operator keys are pretrusted. A silent disk copy or activity on an unmonitored provider account may leave no signal. Exporting ciphertext does not prove access to the plaintext.
 
 ## Can a subscription owner still read the original?
 

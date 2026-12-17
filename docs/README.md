@@ -4,6 +4,8 @@
 
 **第一次使用**　先读[三分钟上手](quickstart.md)。如果只想知道“我的对话会不会被站主看到”，直接看[基础问答](faq.md)和[账号回看风险](account.md)。
 
+**隐私告警**　[查看导出密文的提醒](alerts.md) · [复测模拟账号回看](alerts.md#lab) · [接入独立签名源](alerts.md#integrate) · [延迟与漏报边界](validation.md#alerts)。
+
 **核心场景**　[原厂完整推理与账号读权](native-inference.md) · [任意请求透传和账号导出复测](native-audit.md) · [隔离版中转源码](relay-internals.md#native) · [硬件证明检查](nitro.md) · [订阅池的 25 项对照](subscription-pools.md)。
 
 | 你的问题 | 入口 | 能在这里找到什么 |
@@ -30,6 +32,7 @@
 
 | 模块 | 关键代码 |
 | --- | --- |
+| 隐私告警 | [签名格式](../src/alerts/protocol.mjs) · [验签和记录](../src/alerts/monitor.mjs) · [独立接入](../src/local/observer.mjs) · [用户界面](../web/alerts.mjs) · [双窗口验收](../scripts/alerts-smoke.py) |
 | 公开问题与本机处理 | [固定问题](../src/work/public.mjs) · [独立下载器](../bin/public-kit.mjs) · [生成](../src/work/compose.mjs) · [查阅](../src/work/reference.mjs) · [本机对话](../src/local/private-chat.mjs) |
 | 站主管理全部记录 | [原文对照与导出复测](../src/pool/work-audit.mjs) · [机器可读记录](data/work.json) |
 | 本地检查 | [编辑器](../web/editor.mjs) · [候选识别](../src/core/privacy.mjs) · [加密保存](../src/core/vault.mjs) |

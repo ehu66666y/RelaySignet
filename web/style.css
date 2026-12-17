@@ -424,4 +424,82 @@ dialog .iconbtn { margin-right: -7px }
   .native-controls button { padding: 8px 6px }
   .native-controls button span { display: none }
 }
+/* Access warnings remain outside the six workspace views. */
+#alerts-open { gap: 7px; margin-left: 18px; padding: 8px 11px; font-size: 13px; position: relative }
+#alerts-open.alert-on { color: #932f1c; border-color: #c68875; background: #fff3ed }
+#alerts-count {
+  position: absolute; top: -9px; right: -9px; background: #a73824; color: white;
+  min-width: 20px; padding: 0 5px; border-radius: 10px; font: bold 12px/20px var(--mono);
+}
+.trust-note {
+  display: flex; gap: 13px; align-items: center; padding: 13px 18px; margin-bottom: 20px;
+  background: #e9efe8; border-left: 3px solid var(--green); color: var(--pine); font-size: 14px;
+}
+.trust-note svg, #alerts-popup > svg {
+  flex: 0 0 24px; width: 24px; height: 24px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.trust-note strong { font-weight: 620 }
+.trust-note p { font-size: 13px; color: #4c635b; margin-top: 1px }
+#alerts-status { margin-left: auto; font-size: 13px; color: var(--pine); text-decoration: underline; text-underline-offset: 4px }
+#alerts-popup {
+  position: fixed; inset: 86px clamp(14px, 3vw, 46px) auto auto; z-index: 50; margin: 0;
+  display: flex; align-items: start; gap: 15px; width: min(412px, calc(100% - 28px)); padding: 20px;
+  background: #fffbf5; color: #382b26; border: 1px solid #d7b8ac; border-top: 4px solid #ab3b24;
+  border-radius: 9px; box-shadow: 0 12px 40px #48201026; max-height: 85vh; overflow: auto;
+}
+#alerts-popup > svg { color: #ab3b24; margin-top: 1px }
+#alerts-tag { color: #96301e; font-size: 13px; font-weight: 650; letter-spacing: .06em }
+#alerts-title { color: #872a18; font-size: 20px; margin: 3px 0 5px }
+#alerts-detail { color: #554641; font-size: 14px; line-height: 1.75 }
+.observer-status .alert-risks, #alerts-risks { font-size: 13px; color: #8d2c1d; margin-top: 7px; font-weight: 650 }
+#alerts-popup .actions { flex-wrap: wrap; gap: 14px; margin-top: 14px }
+#alerts-popup .solid { padding: 9px 16px; background: #96301e }
+#alerts-popup .solid:hover { background: #742210 }
+#alerts-popup .plain { color: #7b3625 }
+#alerts-dialog { width: min(92vw, 586px); max-height: 92dvh; overflow: auto }
+#alerts-heading { font-size: 23px; margin: 2px 0 0 }
+.observer-status { margin: 15px 0; padding: 13px 16px; background: var(--ground); border-left: 3px solid #7d9386 }
+.observer-status p, .alert-foot, #alerts-permission, #alerts-list p { font-size: 13px; line-height: 1.7; color: var(--muted) }
+.observer-status p { margin-top: 3px; overflow-wrap: anywhere }
+.observer-status a { margin-top: 6px; font-size: 14px; font-weight: 600 }
+.alert-history-heading { margin: 14px 0 3px }
+#alerts-list { max-height: clamp(145px, 34vh, 364px); overflow-y: auto; overscroll-behavior: contain }
+#alerts-list article { padding: 12px 14px; border-block-start: 1px solid var(--line) }
+#alerts-list small { color: var(--muted); display: block; margin-top: 5px; font-size: 12px; overflow-wrap: anywhere }
+.alert-unread { background: #fcf0ea }
+.alert-unread h3 { color: #923520 }
+.alert-empty { padding: 15px 0; border-block: 1px solid var(--line) }
+.alert-options { gap: 12px; margin: 17px 0 }
+#alerts-permission { font-size: 12px }
+.alert-foot { padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px }
+.drill { width: min(650px, calc(100% - 40px)); margin: 30px auto; color: var(--text) }
+.drill header { font-size: 20px; font-family: var(--serif); margin-bottom: 24px }
+.drill > p, .drill section p:not(.kicker) { font-size: 14px; line-height: 1.8; color: var(--muted) }
+.drill .paper { margin: 16px 0; padding: 20px 24px }
+.drill h2 { margin: 7px 0 }
+.drill .actions { gap: 10px; flex-wrap: wrap; margin-top: 12px }
+.drill .solid { padding-block: 10px }
+#drill-result { border-left: 3px solid var(--green); background: var(--soft); padding: 12px; overflow-wrap: anywhere }
+@media (min-width: 1041px) and (max-width: 1220px) {
+  .status { display: none }
+  #alerts-open { margin-left: auto }
+  nav { margin-left: 30px; gap: 20px }
+}
+@media (max-width: 680px) {
+  .status { display: none }
+  #alerts-open { margin-left: auto; padding: 7px; gap: 5px }
+  .trust-note { align-items: start; padding: 12px; gap: 8px; flex-wrap: wrap }
+  .trust-note > div { flex: 1 1 calc(100% - 40px) }
+  #alerts-status { padding: 1px; margin: 0 0 0 31px }
+  #alerts-dialog, #alerts-popup { padding: 16px }
+  .alert-options { flex-wrap: wrap }
+  .observer-status { padding: 12px }
+  .drill .paper { padding: 17px }
+}
+@media (max-width: 390px) {
+  #alerts-open > span { clip-path: inset(100%); position: absolute; width: 1px; height: 1px; overflow: hidden }
+  #alerts-popup { gap: 8px; padding: 14px }
+  #alerts-popup .actions { gap: 10px }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

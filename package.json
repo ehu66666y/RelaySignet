@@ -1,6 +1,6 @@
 {
   "name": "relaysignet",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Research on AI relay privacy, native API transport, account access and model receipts",
   "license": "MIT",
   "private": true,
