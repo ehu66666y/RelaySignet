@@ -3,7 +3,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseWire } from '../src/core/codec.mjs'
+import { parseInput, parseWire } from '../src/core/codec.mjs'
+import { auditStatement } from '../src/core/statement.mjs'
+import { experiments, poolMode } from '../src/pool/cases.mjs'
 import { PROFILE, REVISION, VERSION } from '../src/protocol/policy.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { corpusVersion, cases, scenarios } from '../src/lab/corpus.mjs'
@@ -73,6 +75,26 @@ const example = await verifyBundle(strict('examples/alias/receipt.json'), strict
 assert.equal(example.model, 'different')
 assert.equal(example.billing.expected, 180)
 assert.deepEqual(publicReport(example), strict('examples/alias/summary.json'))
+const bill = auditStatement(parseInput(read('examples/statement.json')))
+assert.deepEqual([bill.expected, bill.delta, bill.status, bill.upstreamQuotaCost], ['0.221', '0.02', 'over', 'unknown'])
+// Validate the shipped snapshot without requiring OpenSSL. The test suite
+// independently replays every scenario over loopback and compares each field.
+const pool = parseInput(read('docs/data/pool.json'))
+assert.equal(pool.version, VERSION)
+assert.equal(pool.kind, poolMode)
+assert.equal(pool.remoteConnections, 0)
+assert.equal(pool.actualSubscriptions, 0)
+assert.equal(pool.hardwareProof, false)
+assert.deepEqual(pool.rows.map(r => r.id), Object.keys(experiments))
+for (const row of pool.rows) {
+  assert.equal(row.realPrivateSend, false)
+  assert.equal(row.privacy, 'risk')
+  assert.equal(row.permission, 'unverified')
+  if (row.providerRequests > 0) assert.equal(row.providerTls, 'TLSv1.3')
+}
+const counts = ['submitted', 'providerRequests', 'delivered', 'controlsDenied'].map(k =>
+  pool.rows.reduce((n, row) => n + Number(row[k] ?? 0), 0))
+assert.deepEqual(counts, [22, 19, 14, 120])
 const corpus = json('docs/data/corpus.json')
 assert.equal(corpus.corpusVersion, corpusVersion)
 assert.deepEqual(corpus.cases, cases)
@@ -90,4 +112,5 @@ for (const row of recorded.rows) {
   }
 }
 console.log('PASS · ' + source.length + ' modules · ' + docs.length + ' documents · ' + links +
-  ' local links · ' + recorded.rows.length + ' lab cases · published example and policy')
+  ' local links · ' + recorded.rows.length + ' lab cases · ' + pool.rows.length +
+  ' pool records · published receipt, invoice and policy')

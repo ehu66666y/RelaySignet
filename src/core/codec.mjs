@@ -71,6 +71,31 @@ export function parseWire(text) {
   return value
 }
 
+// Application input may include indentation and unordered keys. JSON.parse
+// alone would silently keep the last duplicate (even escaped key aliases).
+export function parseInput(text) {
+  insist(typeof text === 'string' && bytes(text).length <= MAX_BYTES, 'SIZE_LIMIT')
+  let value
+  try { value = JSON.parse(text) } catch { throw new Refusal('INVALID_JSON') }
+  const stack = []
+  const tokens = text.matchAll(/"(?:\\.|[^"\\])*"|[{}[\]:]/gu)
+  let previous
+  for (const [token] of tokens) {
+    if (token === '{' || token === '[') {
+      insist(stack.length < 23, 'SIZE_LIMIT')
+      stack.push(new Set())
+    } else if (token === '}' || token === ']') stack.pop()
+    else if (token === ':') {
+      const keys = stack.at(-1)
+      const key = JSON.parse(previous)
+      insist(!keys.has(key) && !['__proto__', 'constructor', 'prototype'].includes(key), 'AMBIGUOUS_KEY')
+      keys.add(key)
+    }
+    previous = token
+  }
+  return value
+}
+
 export function b64(data) {
   const values = new Uint8Array(data)
   let raw = ''

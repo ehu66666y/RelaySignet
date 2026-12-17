@@ -4,8 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { spawn } from 'node:child_process'
-import { canonical, insist, integer, MAX_BYTES, parseWire, safeCode } from '../src/core/codec.mjs'
+import { canonical, insist, integer, MAX_BYTES, parseInput, parseWire, safeCode } from '../src/core/codec.mjs'
 import { preflight } from '../src/core/account.mjs'
+import { auditStatement } from '../src/core/statement.mjs'
 import { scan, TEXT_LIMIT } from '../src/core/privacy.mjs'
 import { guard, readLimited, serve } from '../src/local/http.mjs'
 import { loopbackLab } from '../src/local/loopback.mjs'
@@ -22,6 +23,7 @@ const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
   'guard   [--port 0]                      Local /v1/chat/completions privacy check',
   'scan    [--preview]                     Plain UTF-8 text on stdin, counts by default',
   'account                                 Account JSON on stdin, no credentials',
+  'bill                                    Manual tariff and usage JSON on stdin',
   'probe                                   Read-only host capability hints',
   'pool    [--scenario sealed-export]        Synthetic subscription pool, local TLS wire audit',
   'demo    [--scenario normal] [--sample code] [--loopback] [--out NEW_DIR]',
@@ -31,7 +33,7 @@ const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
   'list                                    Available lab scenarios and samples'
 ].join('\n')
 const allowed = {
-  serve: ['port', 'open'], guard: ['port'], account: [], probe: [], list: [], scan: ['preview'],
+  serve: ['port', 'open'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
   bench: ['rounds', 'budget', 'scenario'], pool: ['scenario']
 }
@@ -87,7 +89,8 @@ async function main() {
     const { auditAllPools, auditPool } = await import('../src/pool/audit.mjs')
     return print(opts.scenario === undefined ? await auditAllPools() : await auditPool(opts.scenario))
   }
-  if (command === 'account') return print(preflight(JSON.parse(await readLimited(process.stdin, 8192))))
+  if (command === 'account') return print(preflight(parseInput(await readLimited(process.stdin, 8192))))
+  if (command === 'bill') return print(auditStatement(parseInput(await readLimited(process.stdin, 8192))))
   if (command === 'scan') {
     const data = scan(await readLimited(process.stdin, TEXT_LIMIT))
     return print(opts.preview ? { ...data.summary, preview: data.preview } : data.summary)

@@ -46,6 +46,7 @@ Keep your original local checkpoint separate. A bundle and checkpoint supplied b
 - Authenticate the simulated connection and bind it to a fresh challenge and ephemeral key. The lab uses Ed25519, X25519, HKDF-SHA-256 and AES-256-GCM via Web Crypto.
 - Keep ordinary host interfaces restricted to encrypted frames and accounting fields. The mock worker shares the process with the host. A local administrator can read memory.
 - Compare requested, forwarded, upstream and displayed model names. Report parameter changes, stream completeness, usage, quoted rates and debits separately.
+- Recalculate a manual station invoice locally with `node bin/relaysignet.mjs bill` and the [sample JSON](examples/statement.json) on standard input. The upstream subscription cost remains unknown.
 - Do not send private text or enable failover when evidence is missing. No lab outcome can unlock real traffic.
 
 [Source walkthrough](docs/relay-internals.md) · [Protocol](docs/protocol.md) · [Test evidence](docs/validation.md) · [Attribution](docs/references.md) · [Roadmap](docs/roadmap.md)

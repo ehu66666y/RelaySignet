@@ -176,7 +176,7 @@
   <section id="lab" class="page" hidden>
     <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; SYNTHETIC LAB</p>
       <h1>回执实验室</h1><p>使用内置合成题模拟中转。不会读取编辑框、调用外部服务或使用订阅额度。</p></div>
-      <span class="limited">软件模拟 · 无真实硬件证明</span></div>
+      <button id="bill-open" class="border"><svg><use href="#i-note"/></svg>复算已有账单</button></div>
     <div class="columns reverse">
       <aside>
         <div class="paper pad stack">
@@ -224,6 +224,30 @@
   </section>
 </main>
 <footer class="wrap"><span>RelaySignet <span id="version"></span></span><span>本地处理 · 无云端同步 · 不自动保存</span></footer>
+
+<dialog id="bill-dialog">
+  <div class="row"><h2>复算站方账单</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <p class="measure-note">只填同币种的用量、报价和扣款。输入总量包含缓存输入。没有缓存时相关两格都填 0，缺证据请留空。</p>
+  <form id="bill-fields" autocomplete="off">
+    <div class="dual">
+      <label>币种<select id="bill-currency"><option value="USD">USD · 美元</option><option value="CNY">CNY · 人民币</option></select></label>
+      <label>合计后舍入<select id="bill-digits"><option value="12">保留精确值</option><option value="8">四舍五入到 8 位</option><option value="6">四舍五入到 6 位</option><option value="4">四舍五入到 4 位</option><option value="2">四舍五入到 2 位</option></select></label>
+    </div>
+    <div class="bill-grid">
+      <span></span><span>用量（token）</span><span>单价 / 百万 token</span>
+      <span>总输入</span><input aria-label="总输入量" id="qty-input" inputmode="numeric"><input aria-label="普通输入单价" id="price-input" inputmode="decimal">
+      <span>缓存输入</span><input aria-label="缓存输入量" id="qty-cachedInput" inputmode="numeric"><input aria-label="缓存输入单价" id="price-cachedInput" inputmode="decimal">
+      <span>输出</span><input aria-label="输出量" id="qty-output" inputmode="numeric"><input aria-label="输出单价" id="price-output" inputmode="decimal">
+    </div>
+    <label>站方扣款<input id="bill-debit" inputmode="decimal"></label>
+  </form>
+  <div id="bill-audit" aria-live="polite"></div>
+  <p class="measure-note">手填复算无法证明上游用量、订阅额度归属或站方实际入账。阶梯价、税费和倍率需另外核对。</p>
+  <div class="row">
+    <button id="bill-fill" class="plain">填入虚构示例</button>
+    <button id="bill-clear" class="border push">清空</button>
+  </div>
+</dialog>
 
 <dialog id="vault-dialog">
   <form id="vault-form" autocomplete="off" class="stack">

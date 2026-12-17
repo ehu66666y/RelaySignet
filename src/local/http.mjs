@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { decode, insist, integer, random, Refusal } from '../core/codec.mjs'
+import { decode, insist, integer, parseInput, random, Refusal } from '../core/codec.mjs'
 import { scan, textOnly, labels, TEXT_LIMIT } from '../core/privacy.mjs'
 
 const host = '127.0.0.1'
@@ -12,7 +12,7 @@ const files = new Map([
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
-    'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault',
+    'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement',
     'protocol/crypto', 'protocol/policy', 'protocol/receipt',
     'lab/authority', 'lab/corpus', 'lab/benchmark', 'lab/run', 'lab/station', 'lab/worker', 'lab/upstream'
   ].map(p => ['/src/' + p + '.mjs', 'src/' + p + '.mjs'])
@@ -148,7 +148,7 @@ export async function guard(port = 0, token = random()) {
     insist(/^application\/json(?:;\s*charset=utf-8)?$/iu.test(req.headers['content-type'] ?? '') &&
       !req.headers['content-encoding'], 'UNSUPPORTED_FORMAT')
     const raw = await readLimited(req, 2 * TEXT_LIMIT)
-    const data = JSON.parse(raw)
+    const data = parseInput(raw)
     respond(res, 200, inspectChat(data))
   })
   return { ...server, token }

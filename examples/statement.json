@@ -1,0 +1,7 @@
+{
+  "currency": "USD",
+  "digits": 6,
+  "tokens": { "input": 100000, "cachedInput": 20000, "output": 2000 },
+  "prices": { "input": "2.5", "cachedInput": "0.25", "output": "8" },
+  "debit": "0.241"
+}

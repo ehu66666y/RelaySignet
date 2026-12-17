@@ -6,10 +6,11 @@
 <p align="center">发送前，弄清谁能读到内容。收到回答后，逐项核对模型、参数和费用。</p>
 <p align="center">
   <a href="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml"><img src="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="LICENSE"><img src="docs/assets/edition.svg" alt="MIT · Node.js 24+ · 零运行依赖"></a>
+  <a href="LICENSE"><img src="docs/assets/edition.svg" alt="MIT · Node.js 24+ · 零 npm 依赖"></a>
 </p>
 <p align="center">
   <a href="docs/quickstart.md"><strong>快速开始</strong></a> ·
+  <a href="https://github.com/ehu66666y/RelaySignet/releases/latest">下载</a> ·
   <a href="docs/subscription-pools.md"><strong>订阅池实测</strong></a> ·
   <a href="docs/README.md">完整文档</a> ·
   <a href="docs/faq.md">基础问答</a> ·
@@ -20,7 +21,7 @@
 </p>
 
 > [!IMPORTANT]
-> **v0.1.0 仅在本地处理真实文本。** 加密中转、模型核对和扣费实验只使用固定合成输入。当前没有接通生产 TEE、MPC-TLS、第三方中转站或真实订阅账号。实验通过不会解锁外发。
+> **v0.1.0 仅在本地处理真实文本和手填账单。** 中转加密、模型核对和扣款模拟只使用合成数据。当前没有接通生产 TEE、MPC-TLS、第三方中转站或真实订阅账号。实验通过不会解锁外发。
 
 ## 站主控制订阅池，给中转加密还有用吗？
 
@@ -77,7 +78,7 @@ node bin/relaysignet.mjs serve
 | 站主还能不能从原厂回看 | 分开检查账号控制权、找回、设备、组织、历史、文件、导出、日志和云任务 | [账号风险](docs/account.md) |
 | 连接是否可信 | 用一次性挑战、策略签名、会话公钥绑定模拟验证，检查换节点、过期、撤销与调试环境 | [信任边界](docs/architecture.md) |
 | 模型或参数是否变化 | 核对四处模型名、系统提示、消息序列、推理强度、响应分片及转换 | [回执字段](docs/protocol.md) |
-| 费用能否解释 | 对照上游用量、站方单价、推算费用和扣款，缺证据时显示未知 | [计费示例](docs/protocol.md#billing) |
+| 费用能否解释 | 用现有数字在本地复算站方账单。上游订阅消耗没有独立证据时仍显示未知 | [账单复算](docs/quickstart.md#bill) · [计费示例](docs/protocol.md#billing) |
 | 回答表现是否一致 | 运行 5 类固定合成题，单独报告模型标识和回答命中数 | [数据、预算与局限](docs/evaluation.md) |
 
 **隐私优先。** 即使模型、行为和费用全部一致，只要站方仍有找回或导出权限，隐私风险就保留。关闭训练、删除对话和不显示历史都不能替代账号隔离。

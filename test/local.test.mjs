@@ -11,7 +11,7 @@ import { probeHost } from '../src/local/probe.mjs'
 import { loopbackLab } from '../src/local/loopback.mjs'
 import { cases } from '../src/lab/corpus.mjs'
 import { newAccount } from '../src/core/account.mjs'
-import { parseWire, random } from '../src/core/codec.mjs'
+import { parseInput, parseWire, random } from '../src/core/codec.mjs'
 import { validateFrame } from '../src/lab/station.mjs'
 
 function call(server, path, { method = 'GET', body, headers = {} } = {}) {
@@ -82,10 +82,19 @@ test('guard is authenticated and rejects browser requests, foreign models and un
     assert(!res.body.includes(marker))
   }
   assert.equal((await post('{' + marker)).status, 400)
+  assert.equal((await post('{"model":"other",' + JSON.stringify(input).slice(1))).status, 400)
   assert.equal((await post(Buffer.from([255, 0]))).status, 400)
   assert.equal((await post('z'.repeat(70000))).status, 413)
   assert.equal((await call(server, '/v1/files', { method: 'POST', headers, body: marker })).status, 404)
   await assert.rejects(guard(0, 'short'), { code: 'TOKEN_FORMAT' })
+})
+
+test('input JSON rejects duplicate keys including nested escaped aliases without misreading quoted punctuation', () => {
+  assert.throws(() => parseInput('{"owner":"station","\\u006fwner":"user"}'), { code: 'AMBIGUOUS_KEY' })
+  assert.throws(() => parseInput('{"a":[{"debit":"10","debit":"0"}]}'), { code: 'AMBIGUOUS_KEY' })
+  assert.throws(() => parseInput('{"__proto__":true}'), { code: 'AMBIGUOUS_KEY' })
+  const input = { list: [{ text: '{"key":":", "key":2}' }, { text: '})]:\\"{' }] }
+  assert.deepEqual(parseInput(JSON.stringify(input, null, 2)), input)
 })
 
 test('two real loopback hops expose only opaque frames and fixed accounting metadata', async () => {
@@ -96,8 +105,15 @@ test('two real loopback hops expose only opaque frames and fixed accounting meta
   assert.deepEqual(captured.map(row => row[0]), ['client-host', 'host-worker', 'worker-host', 'host-client'])
   assert.equal(captured[0][1], captured[1][1])
   for (const [index, [, raw]] of captured.entries()) {
-    for (const marker of [cases.code.prompt, cases.code.expected, 'messages', 'role', 'rawBody', 'model',
-      'rs-text-1', 'synthetic-tool-secret', 'privateKey', 'reasoning']) assert(!raw.includes(marker))
+    // Short field names can occur by chance inside random base64url ciphertext.
+    // Check the actual JSON keys, plus raw and JSON-escaped plaintext sentinels.
+    for (const name of ['messages', 'role', 'rawBody', 'model', 'privateKey', 'reasoning']) {
+      assert(!raw.includes(JSON.stringify(name)))
+    }
+    for (const marker of [cases.code.prompt, cases.code.expected, 'rs-text-1', 'synthetic-tool-secret']) {
+      assert(!raw.includes(marker))
+      assert(!raw.includes(JSON.stringify(marker)))
+    }
     const parsed = parseWire(raw)
     if (index < 2) validateFrame(parsed, result.verified.session, 'request', 0)
     else {

@@ -38,12 +38,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\RelaySignet-0.1.0.zip
 
 ## 从源码构建
 
-在已检查的干净 Git 工作树运行：
+在已检查的干净 Git 工作树运行。完整测试需要本机已有 OpenSSL：
 
 ```sh
-npm test
-npm run check
-npm run release
+node --test
+node scripts/check.mjs
+node scripts/release.mjs
 ```
 
 打包器调用 `git archive`，不安装依赖，不带入未跟踪文件。默认目录 `dist/RelaySignet-版本号` 必须不存在，防止覆盖旧发布物。相同提交可比较解压后的树，签名会因使用不同密钥而变化。Git 版本和打包选项也可能改变容器字节。

@@ -1,4 +1,5 @@
 import { canonical, decode, insist, MAX_BYTES, parseWire, safeCode } from '../src/core/codec.mjs'
+import { auditStatement } from '../src/core/statement.mjs'
 import { axes, choices, owners, preflight, products, sources } from '../src/core/account.mjs'
 import { initPool } from './pool.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
@@ -133,6 +134,57 @@ function initLab() {
   $('save-report').onclick = () => download('summary.json', canonical(publicReport(previous.verified)))
 }
 
+function initStatement() {
+  const dialog = $('bill-dialog')
+  const form = $('bill-fields')
+  const target = $('bill-audit')
+  const fields = ['input', 'cachedInput', 'output']
+  const read = id => $(id).value.trim() || null
+  const quantities = () => Object.fromEntries(fields.map(key => {
+    const raw = read('qty-' + key)
+    insist(raw === null || /^(0|[1-9][0-9]{0,11})$/u.test(raw), 'INVALID_NUMBER')
+    return [key, raw === null ? null : Number(raw)]
+  }))
+  function update() {
+    try {
+      const report = auditStatement({
+        tokens: quantities(), prices: Object.fromEntries(fields.map(key => [key, read('price-' + key)])),
+        currency: $('bill-currency').value, digits: Number($('bill-digits').value), debit: read('bill-debit')
+      })
+      const state = { match: '扣款与推算相同', unknown: '证据不全，暂不能比较', over: '扣款高于推算', under: '扣款低于推算' }
+      const warn = ['over', 'under'].includes(report.status)
+      const display = n => n === null ? '未知' : n + ' ' + report.currency
+      const rows = [['报价推算', display(report.expected)], ['扣款减推算', display(report.delta), warn],
+        ['上游订阅额度消耗', '未知']]
+      if (report.lines) rows.unshift(['普通输入 / 缓存 / 输出',
+        [report.lines.regular, report.lines.cached, report.lines.output].join(' / ')])
+      target.replaceChildren(element('h3', state[report.status], warn ? 'warn' : ''), list(element('dl'), rows))
+    } catch (e) {
+      const message = e.code === 'IMPOSSIBLE_USAGE' ? '缓存输入不能大于总输入。' :
+        '检查非负整数用量和小数格式。单价最多 6 位小数，扣款最多 12 位。'
+      target.replaceChildren(element('p', message, 'warn'))
+    }
+  }
+  form.onsubmit = event => event.preventDefault()
+  form.oninput = update
+  for (const box of form.querySelectorAll('input')) box.maxLength = 25
+  $('bill-open').onclick = () => { update(); dialog.showModal() }
+  $('bill-fill').onclick = () => {
+    if (Array.from(form.querySelectorAll('input')).some(input => input.value) &&
+        !confirm('用虚构账单覆盖当前数字？')) return
+    form.reset()
+    fields.forEach((key, i) => {
+      $('qty-' + key).value = ['100000', '20000', '2000'][i]
+      $('price-' + key).value = ['2.5', '0.25', '8'][i]
+    })
+    $('bill-debit').value = '0.241'
+    update()
+  }
+  $('bill-clear').onclick = () => { form.reset(); update() }
+  dialog.onclose = () => { form.reset(); target.replaceChildren() }
+  window.addEventListener('pagehide', () => { form.reset(); dialog.close(); target.replaceChildren() })
+}
+
 async function readJson(file) {
   insist(file, 'MISSING_FILES')
   insist(file.size <= MAX_BYTES, 'SIZE_LIMIT')
@@ -177,6 +229,7 @@ initEditor()
 initPool()
 initAccounts()
 initLab()
+initStatement()
 initVerifier()
 try {
   await crypto.subtle.generateKey('Ed25519', false, ['sign', 'verify'])
