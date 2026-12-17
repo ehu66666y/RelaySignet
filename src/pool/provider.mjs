@@ -1,7 +1,6 @@
 import { createServer } from 'node:https'
-import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { join } from 'node:path'
+import { systemOpenSSL } from '../local/openssl.mjs'
 import { canonical, exact, insist, random } from '../core/codec.mjs'
 import { matchesToken, readLimited, respond } from '../local/http.mjs'
 import { bind, close } from './network.mjs'
@@ -9,16 +8,11 @@ import { originName, surfaces } from './cases.mjs'
 
 // Optional wire lab dependency only. Use a known system installation, not a
 // binary in the project directory. No downloaded tools, files or system roots.
-export function certificate() {
-  const candidates = process.platform === 'win32' ?
-    [join(process.env.ProgramFiles || 'C:\\Program Files', 'Git', 'usr', 'bin', 'openssl.exe'),
-      join(process.env.ProgramFiles || 'C:\\Program Files', 'OpenSSL-Win64', 'bin', 'openssl.exe')] :
-    ['/usr/bin/openssl', '/usr/local/bin/openssl', '/opt/homebrew/bin/openssl']
-  const executable = candidates.find(file => existsSync(file))
-  insist(executable, 'OPENSSL_REQUIRED')
-  const result = spawnSync(executable, [
+export function certificate(name = originName) {
+  insist(name === originName || name === 'worker.relaysignet.invalid', 'LOCAL_ONLY')
+  const result = spawnSync(systemOpenSSL(), [
     'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1',
-    '-nodes', '-subj', '/CN=' + originName, '-addext', 'subjectAltName=DNS:' + originName,
+    '-nodes', '-subj', '/CN=' + name, '-addext', 'subjectAltName=DNS:' + name,
     '-days', '1', '-keyout', '-', '-out', '-'
   ], { encoding: 'utf8', windowsHide: true, timeout: 8000, stdio: ['ignore', 'pipe', 'pipe'] })
   const key = result.stdout?.match(/-----BEGIN PRIVATE KEY-----[\s\S]+?-----END PRIVATE KEY-----/u)?.[0]

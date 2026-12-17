@@ -373,4 +373,55 @@ dialog .iconbtn { margin-right: -7px }
   .work-bottom, #kit-dialog .row { flex-wrap: wrap; gap: 6px }
   #kit-dialog, #ask-dialog { padding: 16px }
 }
+.native-controls, .native-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 28px; flex-wrap: wrap; color: var(--muted); font-size: 13px;
+}
+.native-controls { border-bottom: 1px solid var(--line) }
+.native-controls .pool-choices { margin: 0 }
+.native-grid, .marker-grid { display: grid; grid-template-columns: 3fr 2fr }
+.native-grid > div, .marker-grid > div { padding: 30px; min-width: 0 }
+.native-grid > div + div, .marker-grid > div + div { border-left: 1px solid var(--line) }
+.native-grid h2 { margin: 9px 0 14px; font-size: 20px; line-height: 1.5 }
+.native-note, #marker-status { margin-top: 16px; font-size: 13px; line-height: 1.8; color: var(--muted) }
+.native-verdict { background: #f3f7f2; font-size: 14px }
+#native-counts { margin-bottom: 0 }
+.native-foot { border-top: 1px solid var(--line); background: #fafbf7; border-radius: 0 0 12px 12px }
+.native-foot code, .native-controls code { overflow-wrap: anywhere; font: 13px/1.5 var(--mono); color: var(--pine) }
+#native-table > * {
+  display: grid; grid-template-columns: 1.38fr 1fr 1fr 1fr; align-items: center;
+  padding: 12px; gap: 4px; width: 100%; text-align: center; font-size: 14px; color: var(--muted);
+}
+#native-table > div { font-size: 13px; padding-block: 9px }
+#native-table > * > :first-child { text-align: left; color: var(--text); font-weight: 600 }
+#native-table button { border-radius: 4px; border-top: 1px solid var(--line) }
+#native-table button:hover { background: var(--ground) }
+#native-table button[aria-pressed="true"] { background: #e8f1ea; border: 1px solid #b1cabb; box-shadow: inset 3px 0 var(--green) }
+.native-hit { display: inline-block; justify-self: center; color: #a03726; font-weight: 600; border: 1px solid #dda697; background: #fff4ef; padding: 0 9px; border-radius: 4px }
+.marker-grid h3 { font-size: 16px; margin: 0 0 12px }
+.marker-grid .actions { margin-top: 16px; flex-wrap: wrap; gap: 10px }
+.marker-grid .actions .solid { padding-block: 10px }
+#marker-list > div { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px }
+#marker-list span { min-width: 4em; color: var(--muted) }
+#marker-list code { user-select: all; font: 14px/1.6 var(--mono); overflow-wrap: anywhere }
+#marker-status.warn { color: var(--seal) }
+@media (max-width: 960px) {
+  .native-grid, .marker-grid { grid-template-columns: 1fr }
+  .native-grid > div + div, .marker-grid > div + div { border: 0; border-top: 1px solid var(--line) }
+}
+@media (max-width: 600px) {
+  .native-controls, .native-grid > div, .native-foot, .marker-grid > div { padding: 18px 14px }
+  .native-grid h2 { font-size: 17px }
+  #native-table > * { padding: 12px 6px; font-size: 12px; grid-template-columns: 1.35fr 1fr 1fr 1fr; white-space: normal }
+  #native-table > div { font-size: 11px }
+  .native-controls button { padding: 8px; font-size: 12px }
+  #marker-list code { font-size: clamp(10px, 3.2vw, 13px) }
+  #marker-list > div { display: grid; grid-template-columns: 1fr; gap: 2px }
+  .native-hit { padding: 1px 6px }
+}
+@media (max-width: 450px) {
+  .native-controls .pool-choices { gap: 5px }
+  .native-controls button { padding: 8px 6px }
+  .native-controls button span { display: none }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

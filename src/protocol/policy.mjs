@@ -3,7 +3,7 @@ import { verifySigned } from './crypto.mjs'
 
 export const LAB = 'synthetic-only'
 export const ROUTE = 'https://upstream.invalid/v1/responses'
-export const VERSION = '0.2.0'
+export const VERSION = '0.3.0'
 export const REVISION = 1
 export const MODULES = fixed(['decrypt', 'translate-text', 'mock-upstream', 'parse-stream', 'sign-receipt'])
 export const PROFILE = fixed({
@@ -11,8 +11,8 @@ export const PROFILE = fixed({
   route: ROUTE, modules: MODULES, version: VERSION, mode: LAB, fallback: false,
   protocol: 'relaysignet.lab.v1', resources: { cpu: 2, memoryMiB: 512 }
 })
-// v0.1.0 receipts can be examined offline. Old packets cannot open a session.
-const archive = fixed({ ...PROFILE, version: '0.1.0' })
+// Archived releases can be examined offline. Old packets cannot open a session.
+const archives = fixed(['0.1.0', '0.2.0'].map(version => ({ ...PROFILE, version })))
 
 export function inspectCapacity(machine) {
   exact(machine, ['isolation', 'attester', 'cpu', 'memoryMiB'])
@@ -57,7 +57,7 @@ export function verifySession(trust, release, evidence, hello, at) {
 }
 
 export function verifyReceiptSession(trust, release, evidence, hello, at) {
-  const expected = release?.body?.profile?.version === archive.version ? archive : PROFILE
+  const expected = archives.find(p => p.version === release?.body?.profile?.version) ?? PROFILE
   return checkSession(trust, release, evidence, hello, at, expected)
 }
 

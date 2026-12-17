@@ -1,11 +1,24 @@
 {
   "format": "relaysignet.catalog.v1",
-  "latest": "0.2.0",
+  "latest": "0.3.0",
   "minimumLabRevision": 1,
   "productionRoots": [],
   "approvedProductionMeasurements": [],
   "revokedVersions": [],
   "versions": [
+    {
+      "version": "0.3.0",
+      "date": "2026-12-17",
+      "scope": "native-wire-and-account-observation-lab",
+      "protocol": "relaysignet.lab.v1",
+      "privateIngress": false,
+      "publicKit": "opt-in-constant-prompt",
+      "privateChat": "trusted-loopback-only",
+      "native": "loopback-mock-only",
+      "nitro": "offline-historical-inspection",
+      "hardwareVerified": false,
+      "mpcTls": false
+    },
     {
       "version": "0.2.0",
       "date": "2026-12-17",

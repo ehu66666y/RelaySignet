@@ -1,10 +1,16 @@
 [首页](../README.md) / [完整文档](README.md) / 验证记录
 
-# v0.2.0 验证记录
+# v0.3.0 验证记录
 
-测试日期为 2026-12-17。本机环境为 Windows、Node.js 24.19.0 和 Microsoft Edge。只使用仓库内的虚构内容。可复核 [29 个场景结果](data/scenarios.json)、[三组对照](data/controls.json)、[题库](data/corpus.json)及 [CI](https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml)。
+测试日期为 2026-12-17。本机环境为 Windows、Node.js 24.19.0 和 Microsoft Edge。推理实验只使用虚构内容，历史证明另用公开测试样本。可复核 [29 个场景结果](data/scenarios.json)、[三组对照](data/controls.json)、[题库](data/corpus.json)及 [CI](https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml)。
 
-## 站主能下载全部记录时
+## 原文透传与独立账号视图
+
+[三种原生请求格式](native-audit.md)各测三种权限和连续三轮，共 27 次。请求与回复的应用层字节 27 次完全一致，客户端均先收到流式首段，宿主捕获中未命中待测标记。普通历史均为空，模拟站主能从独立账号连接取得 15 份完整副本。该计数由模拟权限决定，不代表真实中转站泄露率。额外覆盖入口和出口换钥、重定向、截断与错误回显。[逐轮统计](data/native.json) · [重放测试](../test/native.test.mjs) · [离线标记测试](../test/markers.test.mjs)
+
+[历史 Nitro 证明](nitro.md)使用两份公开归档检查，标准路径与额外严格模式分别记录。[自动化测试](../test/nitro.test.mjs)随仓库重放其中一份，同时修改签名、度量和挑战做反例。没有实际生产隔离区、真实模型或订阅账号接入。
+
+## 独立工作台的对照
 
 [第二组对照](private-work.md#evidence)允许模拟站主保留完整请求、回答、请求头和账号导出。固定公开请求保持一致，12 份本机输入均产生个性化成稿，6 次私密查阅在模拟站点停止后完成。[统计](data/work.json) · [测试](../test/work.test.mjs)
 
@@ -49,13 +55,14 @@ node bin/relaysignet.mjs bench --budget 0
 - [订阅池测试](../test/pool.test.mjs)使用已有 OpenSSL 为模拟服务生成临时证书。测试对照逐项复测发布快照。维护者可用 `node scripts/pool-evidence.mjs` 刷新记录。
 - [协议测试](../test/protocol.test.mjs)覆盖任意字节切分的 UTF-8、小数金额、缓存输入、修改签名字段、错用核对文件、会话方向、重复预留和关闭后的通道。
 - [本机接口测试](../test/local.test.mjs)启动实际监听器，核对 Host、Origin、认证、最小响应和拒绝路径。两跳测试观察四段线上字节，核对请求原文、答案、模型字段和普通宿主的计量白名单。
+- `node scripts/native-evidence.mjs` 重新生成 [原文透传与权限对照](data/native.json)。
 - `node scripts/evidence.mjs` 重新生成 `docs/data` 下的公开 JSON。时间和本机延迟会变化。该命令供维护者更新记录，普通测试不重写仓库文件。
 
 ## 浏览器验收
 
 可选 [Playwright 脚本](../scripts/ui-smoke.py)使用已存在的 Python Playwright 和浏览器，不属于运行依赖，脚本不会安装组件。脚本自己启动和停止本地服务。如果本机已有 Playwright Chromium，运行 `python scripts/ui-smoke.py`。也可通过环境变量 `RS_BROWSER` 指定本机 Chromium 系浏览器的完整路径。
 
-- 宽度 320、390、768、912、1280、1440 像素，工作台等六个页面均检查水平溢出。切换页面可能重新读取本机静态图标，不带输入。输入私料、生成、导入模板和追问期间没有新增请求。
+- 宽度 320、390、768、912、1280、1440 像素，原文透传与工作台等七个页面均检查水平溢出。切换页面可能重新读取本机静态图标，不带输入。选择并扫描虚构导出、输入私料、生成、导入模板和追问期间没有新增请求。
 - 另运行 `python scripts/chat-smoke.py` 验证[独立对话页](../scripts/chat-smoke.py)。同样覆盖六种宽度、两轮模拟问答、重定向拒绝、外部图片只显示文字、锁定后清除会话。
 - 在无扩展的独立浏览器上下文中检查示例、手动遮盖、恢复、错口令、加密文件往返和页面重载。用户输入的 HTML 字符串未成为可点击节点。
 - 检查页面请求列表，编辑及加密保存期间没有新增资源请求，拒绝外部请求。此结果只覆盖受测页面，不证明整个浏览器或操作系统没有其他流量。

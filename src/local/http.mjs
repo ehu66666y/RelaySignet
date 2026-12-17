@@ -11,9 +11,10 @@ const files = new Map([
   ['/web/work.mjs', 'web/work.mjs'],
   ['/web/pool.mjs', 'web/pool.mjs'], ['/src/pool/cases.mjs', 'src/pool/cases.mjs'],
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
+  ['/web/native.mjs', 'web/native.mjs'], ['/web/native-data.mjs', 'docs/data/native.json'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
-    'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement',
+    'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement', 'core/markers',
     'work/public', 'work/builtin', 'work/compose', 'work/reference',
     'protocol/crypto', 'protocol/policy', 'protocol/receipt',
     'lab/authority', 'lab/corpus', 'lab/benchmark', 'lab/run', 'lab/station', 'lab/worker', 'lab/upstream'
@@ -99,7 +100,7 @@ export function serve(port = 0) {
     const body = await readFile(new URL('../../' + file, import.meta.url))
     // Chromium treats JSON modules as connections. Keep connect-src 'none'
     // and expose only the pre-recorded, re-serialized public fixture as JS.
-    if (file === 'docs/data/pool.json') {
+    if (file === 'docs/data/pool.json' || file === 'docs/data/native.json') {
       const json = JSON.stringify(JSON.parse(decode(body)))
       return respond(res, 200, Buffer.from('export default ' + json + '\n'), mimes.mjs)
     }

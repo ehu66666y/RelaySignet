@@ -2,7 +2,7 @@
 
 # 一次请求在中转站里经过什么
 
-核对日期为 2026-12-17。下文按具体提交阅读四个公开实现，沿一条文本请求追踪数据。链接指向固定版本的代码行。不同部署可换分支、改策略、关闭日志或启用插件。**能接触明文、实际留存明文、站主能回看明文是三件事**。这里没有登录第三方后台，也没有用任何订阅账号发起请求。
+核对日期为 2026-12-17。下文按具体提交阅读不同网关、隔离版分支与官方客户端，沿一条文本请求追踪数据。链接指向固定版本的代码行。不同部署可换分支、改策略、关闭日志或启用插件。**能接触明文、实际留存明文、站主能回看明文是三件事**。这里没有登录第三方后台，也没有用任何订阅账号发起请求。
 
 | 观察点 | 传统网关如何工作 | 隐私边界内应放在哪里 |
 | --- | --- | --- |
@@ -26,6 +26,31 @@
 | CLIProxyAPI [会话关联说明](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/sdk/cliproxy/auth/selector.go#L1373-L1382)和[执行时的提供方选择](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/sdk/cliproxy/auth/conductor_execution.go#L1995-L2008) | 会话与授权主体可以关联，失效时存在更换路径 | 会话标识或一次握手不足以证明长期使用同一订阅主体 |
 
 这些代码只说明实现可以怎样工作，不能认定某个部署正在使用未获授权的订阅池。站主从哪里获得额度、是否有权转接以及实际扣了哪个账号，需要独立证据。参见[从实验台观察暗中换号](subscription-pools.md)。
+
+<a id="native"></a>
+
+## 订阅分支已经关闭存储，究竟还差什么
+
+下面按实际代码分支查隐私相关的字段。代码里出现某个分支，只能证明该版本有这段处理逻辑。这里没有确认真实站点的配置、成功率或账号导出范围。
+
+| 项目与固定提交 | 从源码能直接读到的行为 | 还需要核对什么 |
+| --- | --- | --- |
+| [Sub2API · 请求转换](https://github.com/Wei-Shaw/sub2api/blob/3e3708377f131b084439f51fdeb435138b076a9d/backend/internal/service/openai_codex_transform.go#L203-L237) | 常规订阅转换会把 `store` 设为假、`stream` 设为真。压缩分支删除这两个键，另有模型规范化与参数过滤 | 两条路径的应用状态语义要分别核查。删除字段不能推断为开启存储。普通宿主在这里已经可以读到内容 |
+| [Sub2API · 续接](https://github.com/Wei-Shaw/sub2api/blob/3e3708377f131b084439f51fdeb435138b076a9d/backend/internal/service/openai_gateway_forward.go#L721-L729) | 在特定传输方式和非 API 密钥账号下删除前次响应标识 | 检查上下文是否完整、由谁保存、重连会向哪个账号发送。如果新账号能看到上文，旧轮次也受影响 |
+| [CLIProxyAPI · Responses 转换](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/internal/translator/codex/openai/responses/codex_openai-responses_request.go#L24-L39)与[各传输分支](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/internal/runtime/executor/codex_executor_request.go#L459-L520) | 字符串输入会转换成消息数组。常规、长连接和压缩请求对存储与流式字段的处理不同 | 即使目标都显示同一模型，也应分别观察普通请求、续接和压缩。需审查转换之前的日志与副本 |
+| [Codex 官方客户端](https://github.com/openai/codex/blob/16dc7ef1e1e334790a685683969d64c4190d66e7/codex-rs/core/src/client.rs#L1478-L1534) | 构造请求时携带推理相关条目、实际输入和工具，并关闭响应存储 | 这说明该客户端能构造无持久响应的请求。厂商后台或其他角色能取得的记录要另找证据 |
+
+### 公开实现如何让普通宿主退出正文路径
+
+[Confidential LLM Router](https://github.com/SipengXie2024/confidential-llm-router/tree/29720fb69528f8e0c9fffcd775d32eb37a9722f4) 是一个基于 Sub2API 的公开分支，与 AEGIS 论文的系统设计对应。沿该提交的请求路径观察：
+
+1. [本机适配器](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/cmd/client-sidecar/main.go#L74-L120)先取得 TLS 叶证书，生成随机挑战，交给[证明校验](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/internal/sidecar/verify.go#L22-L84)核对签名链、PCR、挑战和证书哈希，再限制后续连接接受的证书。
+2. [隔离区主程序](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/cmd/enclave-core/main.go#L47-L104)读取请求体，只把调度所需的信息交给宿主。[普通宿主选择账号](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/cmd/host-orchestrator/main.go#L49-L83)并提供该账号的授权。账号所有权没有因硬件隔离转移。
+3. [策略表](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/internal/confidential/policy.go#L25-L47)固定若干域名与路径。这里的 OpenAI 目标是标准 `/v1/responses`。看到账号调度代码不能证明个人订阅的任意转接方式都能走这条路。
+4. [出站程序](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/internal/enclave/forward.go#L63-L112)使用原始字节构造请求、筛选请求头并附加授权。[重定向边界](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/internal/enclave/forward.go#L138-L162)也在隔离区。
+5. 这份实现[在回复尚未写给客户端时可能重试](https://github.com/SipengXie2024/confidential-llm-router/blob/29720fb69528f8e0c9fffcd775d32eb37a9722f4/backend/cmd/enclave-core/main.go#L103-L120)。首字尚未返回时，前一账号仍可能已经接收过原文。RelaySignet 的本机对照实验禁用了自动换号重放，并特意测量首段响应时的账号可见性。
+
+我们采用原生正文透传、分离授权与数据处理、固定上游和双向核验的思路。没有复制或运行该项目的网关代码。新增的 [27 次实验](native-audit.md#worlds)进一步检查账号回看和历史重放，使用普通进程，未复现作者的生产硬件部署。
 
 ## Sub2API · 订阅账号和出站插件
 

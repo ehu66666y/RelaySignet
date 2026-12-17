@@ -4,6 +4,14 @@
 
 资料核对日期为 2026-12-17。以下按“借鉴点 → 本仓库的实现 → 尚未集成”区分。项目自己编写了程序、示例、题库、SVG 标志与架构图。没有打包其他中转项目的实现代码、模型权重或上游凭据。名称和链接用于指明来源，不代表合作或安全背书。
 
+## 原文透传和独立取证
+
+| 来源 | 本项目采用的思路 | 尚未验证 |
+| --- | --- | --- |
+| [AEGIS 预印本](https://arxiv.org/abs/2606.16358) 与 [Confidential LLM Router](https://github.com/SipengXie2024/confidential-llm-router/tree/29720fb69528f8e0c9fffcd775d32eb37a9722f4) | 将可信正文转发与普通调度分开，保持应用字节，固定允许的目标，独立核对响应。增加第二设备的账号权限对照 | 没有运行其程序、复制其实现或复现硬件性能数据 |
+| [Codex 客户端](https://github.com/openai/codex/blob/16dc7ef1e1e334790a685683969d64c4190d66e7/codex-rs/core/src/client.rs#L1478-L1534)、[OpenAI 的无状态推理](https://developers.openai.com/api/docs/guides/reasoning)与 [Claude Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | 保留原始消息、推理条目、工具调用与结果关联，不依赖本机模型 | 本机只产生代表性事件，未验证实际服务兼容性与个人订阅号池 |
+| [AWS Nitro G1](https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html) 与 [anchorageoss/awsnitroverifier 测试数据](https://github.com/anchorageoss/awsnitroverifier/tree/e3abf764dbd9ad81caee74ddb4a7cc3d9a454dae/testdata) | 独立实现历史证明核对。[随附一份公开样本和 Apache 2.0 许可](../test/fixtures/nitro/README.md)，项目代码继续采用 MIT | 未连接生产硬件，也不据此向真实账号发送数据 |
+
 ## 网关实现与实际服务
 
 | 来源 | 借鉴与落点 | 尚未集成 |

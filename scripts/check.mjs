@@ -64,7 +64,7 @@ assert.equal(catalog.versions[0].protocol, PROFILE.protocol)
 assert.equal(catalog.versions[0].version, VERSION)
 
 const docs = ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
-  ...['docs', 'examples', '.github'].flatMap(files).filter(f => f.endsWith('.md'))]
+  ...['docs', 'examples', '.github', 'test/fixtures'].flatMap(files).filter(f => f.endsWith('.md'))]
 let links = 0
 for (const doc of docs) {
   const data = read(doc)
@@ -85,10 +85,11 @@ assert.doesNotMatch(html, /<(script|link|img)[^>]+(?:src|href)=["']https?:/iu)
 const ids = [...html.matchAll(/\bid="([^"]+)"/gu)].map(match => match[1])
 assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id')
 for (const icon of html.matchAll(/<use href="#([^"]+)"/gu)) assert(ids.includes(icon[1]))
-for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs']) {
+for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs']) {
   for (const match of read(f).matchAll(/\$\('([a-z-]+)'\)/gu)) assert(ids.includes(match[1]), 'Missing id ' + match[1])
 }
-for (const file of ['assets/relaysignet.svg', 'docs/assets/architecture.svg', 'docs/assets/edition.svg', 'docs/assets/private-work.svg']) {
+for (const file of ['assets/relaysignet.svg', 'docs/assets/architecture.svg', 'docs/assets/edition.svg',
+  'docs/assets/private-work.svg', 'docs/assets/native-flow.svg']) {
   assert.doesNotMatch(read(file), /<script|<foreignObject|(?:href|src)=(?!["']#)|\son\w+=/iu)
 }
 const example = await verifyBundle(strict('examples/alias/receipt.json'), strict('examples/alias/checkpoint.json'))
@@ -118,6 +119,21 @@ assert.equal(pool.kind, poolMode)
 assert.equal(pool.remoteConnections, 0)
 assert.equal(pool.actualSubscriptions, 0)
 assert.equal(pool.hardwareProof, false)
+const native = parseInput(read('docs/data/native.json'))
+assert.equal(native.realProviderCalls, 0)
+assert.equal(native.realAccountPrivacy, 'unknown')
+assert.equal(native.hardwareAttested || native.modelInference, false)
+assert.deepEqual(native.paths.map(p => p.api), ['responses', 'messages', 'chat'])
+for (const p of native.paths) {
+  assert(p.identicalApplicationBodies)
+  assert.deepEqual(p.worlds.map(w => w.ownerFullExports), [0, 3, 2])
+  assert(p.worlds.every(w => w.ownerHistory === 0 && w.stationHits === 0 && w.streamedBeforeEnd === 3))
+}
+assert.equal(Object.keys(native.controls).length, 5)
+assert(Object.values(native.controls).every(c => c.accepted === 0))
+for (const file of [...files('src/native'), 'src/core/markers.mjs', 'web/native.mjs']) {
+  assert.doesNotMatch(read(file), /process\.env|public-client|private-chat|work\/|node:dns|node:dgram|node:http['"]/u)
+}
 assert.deepEqual(pool.rows.map(r => r.id), Object.keys(experiments))
 for (const row of pool.rows) {
   assert.equal(row.realPrivateSend, false)
@@ -146,4 +162,4 @@ for (const row of recorded.rows) {
 }
 console.log('PASS · ' + source.length + ' modules · ' + docs.length + ' documents · ' + links +
   ' local links · ' + recorded.rows.length + ' lab cases · ' + pool.rows.length +
-  ' pool records · ' + work.publicRequests + ' private variants · published receipt, invoice and policy')
+  ' pool records · 27 native transfers · ' + work.publicRequests + ' private variants · published receipt, invoice and policy')

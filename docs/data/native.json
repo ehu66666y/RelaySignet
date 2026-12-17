@@ -1,0 +1,356 @@
+{
+  "kind": "relaysignet.native.loopback.v1",
+  "transport": "TLSv1.3",
+  "isolation": "ordinary-processes",
+  "requestSource": "synthetic-multiturn",
+  "realProviderCalls": 0,
+  "modelInference": false,
+  "hardwareAttested": false,
+  "realAccountPrivacy": "unknown",
+  "paths": [
+    {
+      "api": "responses",
+      "path": "/v1/responses",
+      "rounds": 3,
+      "identicalApplicationBodies": true,
+      "worlds": [
+        {
+          "world": "meter",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 0,
+          "ownerFullExports": 0,
+          "earlierPromptInLaterExport": false,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "copy",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 3,
+          "ownerFullExports": 3,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "switch",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 2,
+          "ownerFullExports": 2,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        }
+      ]
+    },
+    {
+      "api": "messages",
+      "path": "/v1/messages",
+      "rounds": 3,
+      "identicalApplicationBodies": true,
+      "worlds": [
+        {
+          "world": "meter",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 0,
+          "ownerFullExports": 0,
+          "earlierPromptInLaterExport": false,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "copy",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 3,
+          "ownerFullExports": 3,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "switch",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 2,
+          "ownerFullExports": 2,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        }
+      ]
+    },
+    {
+      "api": "chat",
+      "path": "/v1/chat/completions",
+      "rounds": 3,
+      "identicalApplicationBodies": true,
+      "worlds": [
+        {
+          "world": "meter",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 0,
+          "ownerFullExports": 0,
+          "earlierPromptInLaterExport": false,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "copy",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 3,
+          "ownerFullExports": 3,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        },
+        {
+          "world": "switch",
+          "matchedRequestAndResponse": 3,
+          "streamedBeforeEnd": 3,
+          "turns": [
+            {
+              "equal": true,
+              "live": false,
+              "exported": false
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            },
+            {
+              "equal": true,
+              "live": true,
+              "exported": true
+            }
+          ],
+          "stationCaptureDirections": 4,
+          "stationHits": 0,
+          "ownerUsage": 3,
+          "ownerHistory": 0,
+          "ownerLiveReads": 2,
+          "ownerFullExports": 2,
+          "earlierPromptInLaterExport": true,
+          "providerOnlyRecords": 3,
+          "ownerMonitorAccess": false,
+          "outsiderAccess": false
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "ingress-key": {
+      "failure": "NATIVE_TLS_OR_STREAM_REJECTED",
+      "workerReceived": 0,
+      "originReceived": 0,
+      "accepted": 0
+    },
+    "egress-key": {
+      "failure": "NATIVE_TLS_OR_STREAM_REJECTED",
+      "workerReceived": 1,
+      "originReceived": 0,
+      "accepted": 0
+    },
+    "short": {
+      "failure": "INVALID_UTF8",
+      "workerReceived": 1,
+      "originReceived": 1,
+      "accepted": 0
+    },
+    "redirect": {
+      "failure": "NATIVE_TLS_OR_STREAM_REJECTED",
+      "workerReceived": 1,
+      "originReceived": 1,
+      "accepted": 0
+    },
+    "echo-error": {
+      "failure": "NATIVE_TLS_OR_STREAM_REJECTED",
+      "workerReceived": 1,
+      "originReceived": 1,
+      "accepted": 0
+    }
+  }
+}

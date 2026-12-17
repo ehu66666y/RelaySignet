@@ -3,13 +3,15 @@
 <p align="center">Local privacy checks and an offline receipt lab for AI relays.</p>
 <p align="center"><a href="README.md">简体中文</a> · <a href="docs/README.md">Documentation</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT</a></p>
 
-**Keep private text off the relay.** In v0.2.0 an optional standalone client can request a fixed public set of templates and answers. Private data and follow-up questions stay on your device. Free-form chat needs a trusted offline engine. There is no production hardware trust root or account verification service. The receipt lab accepts only fixed synthetic cases.
+**v0.3.0 · Native API research preview.** The intended model sees the complete original prompt, code and conversation. The client handles protocol state and cryptography. No local model, preset question or template is required for this research path. This repository currently provides a loopback experiment with a synthetic origin. No production private route is authorized.
 
-## What if the operator can export the entire account?
+## Can a subscription owner still read the original?
 
-Let the relay answer every public question up front. Fill in actual data, calculate totals, extract relevant passages and choose an answer locally. In [controlled tests](docs/data/work.json) the operator observed one distinct public request body across twelve different inputs. The mock account export contained none of their private markers. Direct submission exposed the control marker. Six lookups and twelve private outputs were reproduced after the mock site shut down.
+[AEGIS](https://arxiv.org/abs/2606.16358) reports real upstream experiments using an attested router. This covers the data path through the relay. If the provider separately exposes a copy to the account owner, the router cannot revoke that access. Account ownership alone does not establish universal readback either. [Product evidence](docs/native-inference.md) · [Source review](docs/relay-internals.md#native)
 
-If an upstream model must receive the exact original and the operator can export that record, encryption in transit cannot keep the record private. This workflow changes which parts are computed remotely. It cannot deliver arbitrary private inference by that same remote model. [Design, how to use it and limits](docs/private-work.md)
+In [27 local transfers](docs/data/native.json), native Responses, Messages and Chat Completions request and response bodies survived byte-for-byte. All mock accounts showed empty history. The owner recovered 0/9 conversations in the metering-only condition, 9/9 with readback and 6/9 when readback started after turn one. Replaying context exposed the original code in later turns. These counts describe simulated policies. There were no real model calls, subscription tests or hardware-confidential sessions.
+
+Run `node bin/relaysignet.mjs native` or use `native --api responses --stdin` with an arbitrary synthetic JSON request. The mock streams protocol events and performs no inference. See [wire tests and local export inspection](docs/native-audit.md) and [historical AWS Nitro verification](docs/nitro.md).
 
 ## Primary threat model — operator-controlled subscription pools
 
@@ -27,7 +29,7 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-Open the printed loopback URL. Choose **私密工作台** to run local tasks and search reference material. The static page blocks data connections. The optional `guard` process returns scan counts only. A separate `chat` process talks only to your explicitly configured, trusted offline engine at a literal loopback address. A local address alone does not guarantee the engine is offline.
+Open the printed loopback URL. Choose **订阅池验证 → 原文透传与导出核对** to explore owner access and check local synthetic exports. Choose **私密工作台** to run local tasks and search reference material. The static page blocks data connections. The optional `guard` process returns scan counts only. A separate `chat` process talks only to your explicitly configured, trusted offline engine at a literal loopback address. A local address alone does not guarantee the engine is offline.
 
 `node bin/public-kit.mjs` prints the public request without sending it. The separate download command requires explicit opt-in, an authorized HTTPS service and a key. A real request may cost money. The project tested this with a local synthetic server only.
 
@@ -37,6 +39,8 @@ The optional pool wire experiment and full test suite require an existing OpenSS
 
 ```sh
 node bin/relaysignet.mjs verify examples/alias/receipt.json --trust examples/alias/checkpoint.json
+node bin/relaysignet.mjs native
+node bin/relaysignet.mjs nitro test/fixtures/nitro/aws_nitro_document.base64
 node bin/relaysignet.mjs pool --scenario sealed-export
 node bin/relaysignet.mjs demo --scenario alias --loopback --out my-run
 node bin/relaysignet.mjs share my-run/lab.receipt.json --trust my-run/local.trust.json

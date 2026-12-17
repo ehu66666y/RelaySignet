@@ -175,6 +175,37 @@ def run(browser, url, tmp):
     check_layout(page)
     page.locator('[data-case="private-stop"]').click()
     expect(page.locator("#pool-result")).to_contain_text("实际策略结果")
+    leaving_pool = requests[:]
+    page.locator('#pool a[href="#native"]').click()
+    expect(page.locator("#native-title")).to_contain_text("第二轮带回了首轮代码")
+    page.locator('[data-api="messages"]').click()
+    expect(page.locator("#native-path")).to_contain_text("/v1/messages")
+    page.locator('[data-world="meter"]').click()
+    expect(page.locator("#native-counts")).to_contain_text("0 / 3")
+    page.locator('[data-world="copy"]').click()
+    expect(page.locator("#native-counts")).to_contain_text("3 / 3")
+    page.locator('[data-api="chat"]').click()
+    expect(page.locator("#native-path")).to_contain_text("/v1/chat/completions")
+    check_layout(page)
+    page.wait_for_load_state("networkidle")
+    assert all(r == ("/assets/relaysignet.svg", "other") for r in requests[len(leaving_pool):])
+    before_native = requests[:]
+    marks = tmp / "markers.private.json"
+    save(page, "#marker-save", marks)
+    saved = json.loads(marks.read_text())
+    owner_copy = tmp / "owner.txt"
+    owner_copy.write_text("NEVER-RENDER-EXPORT! " + saved["roles"]["code"], encoding="utf-8")
+    page.locator("#marker-new").click()
+    page.locator("#marker-copies").set_input_files(owner_copy)
+    expect(page.locator("#marker-status")).to_contain_text("未命中")
+    page.locator("#marker-file").set_input_files(marks)
+    expect(page.locator("#marker-status")).to_contain_text("已载入")
+    page.locator("#marker-copies").set_input_files(owner_copy)
+    expect(page.locator("#marker-status")).to_contain_text("发现代码标记")
+    assert "NEVER-RENDER-EXPORT" not in page.content()
+    page.locator("#marker-copies").set_input_files(marks)
+    expect(page.locator("#marker-status")).to_contain_text("对照标记")
+    assert requests == before_native, ("unexpected request during local audit", requests[len(before_native):])
     page.locator('nav a[href="#account"]').click()
     page.locator("#source").select_option("unauthorized")
     expect(page.locator("#account-status")).to_contain_text("来源存在风险")
@@ -247,7 +278,7 @@ def run(browser, url, tmp):
     assert "SAMPLE-ONLY" not in draft.input_value()
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     assert not foreign and not errors, (foreign, errors)
-    print("PASS: 6 views / 6 widths / all private tasks / inert templates and references / pool / vault / offline verification / no external page requests")
+    print("PASS: 7 views / 6 widths / private tasks / native API / offline markers / pool / vault / signature / no external page requests")
 
 
 if __name__ == "__main__":

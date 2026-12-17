@@ -34,6 +34,8 @@ const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' 
   'account                                 Account JSON on stdin, no credentials',
   'bill                                    Manual tariff and usage JSON on stdin',
   'probe                                   Read-only host capability hints',
+  'native  [--api responses|messages|chat] [--stdin]   Compare native payloads on loopback TLS',
+  'nitro   FILE                            Inspect a historical .cbor or .base64 AWS document offline',
   'pool    [--scenario sealed-export]        Synthetic subscription pool, local TLS wire audit',
   'demo    [--scenario normal] [--sample code] [--loopback] [--out NEW_DIR]',
   'verify  FILE --trust CHECKPOINT         Offline verification with a separate local anchor',
@@ -46,7 +48,7 @@ const allowed = {
   work: ['task', 'kit', 'show'], 'work-test': [], consult: ['show'],
   chat: ['port', 'engine-port', 'engine-model', 'trust-engine', 'kit'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
-  bench: ['rounds', 'budget', 'scenario'], pool: ['scenario']
+  bench: ['rounds', 'budget', 'scenario'], pool: ['scenario'], native: ['api', 'stdin'], nitro: []
 }
 function print(data) { process.stdout.write(JSON.stringify(data, null, 2) + '\n') }
 
@@ -106,12 +108,35 @@ async function main() {
   if (command === '--version') return console.log(VERSION)
   insist(Object.hasOwn(allowed, command), 'USAGE')
   const definitions = Object.fromEntries(allowed[command].map(key =>
-    [key, { type: ['preview', 'loopback', 'open', 'trust-engine', 'show'].includes(key) ? 'boolean' : 'string' }]))
+    [key, { type: ['preview', 'loopback', 'open', 'trust-engine', 'show', 'stdin'].includes(key) ? 'boolean' : 'string' }]))
   const { positionals, values: opts } = parseArgs({ args, options: definitions, allowPositionals: true })
-  const needsFile = ['verify', 'share'].includes(command)
+  const needsFile = ['verify', 'share', 'nitro'].includes(command)
   insist(positionals.length === (needsFile ? 1 : 0), 'USAGE')
   if (command === 'serve' || command === 'guard') return start(command, opts)
   if (command === 'chat') return startChat(opts)
+  if (command === 'nitro') {
+    const { inspectNitro } = await import('../src/nitro/evidence.mjs')
+    const path = positionals[0]
+    const chunks = []
+    let length = 0
+    for await (const part of createReadStream(path, { highWaterMark: 24576 })) {
+      length += part.length
+      insist(length <= 24576, 'NITRO_SIZE')
+      chunks.push(part)
+    }
+    const raw = Buffer.concat(chunks)
+    if (path.endsWith('.base64')) {
+      const encoded = raw.toString('utf8').replace(/\r?\n/gu, '')
+      const bytes = Buffer.from(encoded, 'base64')
+      insist(bytes.toString('base64') === encoded, 'NITRO_BASE64')
+      return print(inspectNitro(bytes))
+    }
+    return print(inspectNitro(raw))
+  }
+  if (command === 'native') {
+    const { compareNative } = await import('../src/native/compare.mjs')
+    return print(await compareNative(opts.api, opts.stdin ? await readLimited(process.stdin, MAX_BYTES) : undefined))
+  }
   if (command === 'consult') {
     insist(opts.show, 'EXPLICIT_DISPLAY_REQUIRED')
     return print(consult(parseInput(await readLimited(process.stdin, 4 * TEXT_LIMIT))))

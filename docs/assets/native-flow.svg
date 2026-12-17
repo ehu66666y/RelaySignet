@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 394" width="1160" height="394" role="img" aria-labelledby="title desc">
+  <title id="title">RelaySignet 原厂推理的两条访问路径</title>
+  <desc id="desc">目标架构中，用户输入原文，站方只转发密文，受验证的隔离区连接原厂。原厂还可能把记录通过账号交给站主。这条路径独立于网关的加密。</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#176251" d="M0 0 8 4 0 8Z"/></marker>
+    <marker id="risk" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path fill="#ad432e" d="M0 0 8 4 0 8Z"/></marker>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#173b34}
+      .small{font-size:16px;fill:#506961}.title{font-size:21px;font-weight:700}
+      .mono{font:600 14px Consolas,monospace;letter-spacing:1px}.rust{fill:#9e3828}
+      .glyph{fill:none;stroke:#176251;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
+      .route{fill:none;stroke:#176251;stroke-width:2.5;marker-end:url(#end);marker-start:url(#end)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1158" height="392" rx="16" fill="#f8f9f4" stroke="#d7dfd7"/>
+  <text x="34" y="40" class="mono">01    /    DATA PATH</text>
+  <text x="1124" y="40" text-anchor="end" class="small">目标架构　·　当前只做回环实验</text>
+  <path d="M34 57H1126" stroke="#d6ded5"/>
+  <rect x="553" y="75" width="246" height="145" rx="12" fill="#e3efe7" stroke="#bfd5c7"/>
+  <g class="glyph">
+    <path d="M89 90h63v40H89zM80 139h81m-51-37-8 7 8 7m20-14 8 7-8 7m-7-17-6 20"/>
+    <path d="M350 95h52v18h-52zM350 121h52v18h-52zM358 104h3m-3 26h3m9-26h23m-23 26h23"/>
+    <path d="M676 87 700 96v15q0 19-24 30-24-11-24-30V96Z M665 111l8 8 15-17"/>
+    <path d="M974 104c-3-13 9-23 20-19 12-5 25 5 24 17 17 3 18 29-2 30h-42c-23 0-21-27 0-28Z M985 111l8 8 14-15"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="121" y="172" class="title">用户设备</text><text x="121" y="201" class="small">原文、代码、历史</text>
+    <text x="376" y="172" class="title">站方宿主</text><text x="376" y="201" class="small">转密文、分配额度</text>
+    <text x="676" y="172" class="title">经验证的隔离区</text><text x="676" y="201" class="small">固定目的地、附加授权</text>
+    <text x="994" y="172" class="title">原厂模型</text><text x="994" y="201" class="small">读取完整输入并推理</text>
+    <text x="248" y="101" class="mono">TLS</text><text x="484" y="101" class="small">密文</text>
+    <text x="872" y="101" class="mono">TLS</text>
+  </g>
+  <path d="M181 119H312" class="route"/>
+  <path d="M436 119H533" class="route"/>
+  <path d="M819 119H928" class="route"/>
+  <path d="M376 218v31m618-31v78q0 12-12 12H535" stroke="#ad432e" stroke-width="2.6" stroke-dasharray="7 5" fill="none" marker-end="url(#risk)"/>
+  <rect x="251" y="254" width="250" height="107" rx="10" fill="#f9ebe5" stroke="#e9bfaf"/>
+  <text x="34" y="294" class="mono rust">02    /    ACCOUNT</text>
+  <text x="34" y="324" class="small rust">同一位站主</text>
+  <text x="376" y="298" class="title rust" text-anchor="middle">账号持有人</text>
+  <text x="376" y="330" class="small rust" text-anchor="middle">可登录、找回、配置权限</text>
+  <text x="733" y="286" text-anchor="middle" class="title rust">若允许查看历史、导出或审计</text>
+  <text x="766" y="343" text-anchor="middle" class="small rust">账号路径绕开转发加密，原文仍可能被读回</text>
+</svg>

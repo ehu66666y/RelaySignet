@@ -3,14 +3,14 @@
 </p>
 <h1 align="center">RelaySignet</h1>
 <p align="center"><strong>AI 中转隐私检查与模型回执核验</strong></p>
-<p align="center">中转站提供公开回答，个人资料和私密追问留在本机。</p>
+<p align="center">原厂读到完整代码后，站主还能从哪里看到它？</p>
 <p align="center">
   <a href="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml"><img src="https://github.com/ehu66666y/RelaySignet/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="docs/assets/edition.svg" alt="MIT · Node.js 24+ · 零 npm 依赖"></a>
 </p>
 <p align="center">
   <a href="docs/quickstart.md"><strong>快速开始</strong></a> ·
-  <a href="docs/private-work.md"><strong>私密工作台</strong></a> ·
+  <a href="docs/native-inference.md"><strong>原厂推理研究</strong></a> ·
   <a href="https://github.com/ehu66666y/RelaySignet/releases/latest">下载</a> ·
   <a href="docs/subscription-pools.md"><strong>订阅池实测</strong></a> ·
   <a href="docs/README.md">完整文档</a> ·
@@ -22,24 +22,29 @@
 </p>
 
 > [!IMPORTANT]
-> **v0.2.0 可在站主掌握整个订阅账号时继续处理任务。** 独立工具可按用户明确选择发送一组固定的公开问题。私密正文不进入中转。需要理解任意私密上下文的自由对话依赖用户自己信任的离线模型。
+> **v0.3.0 · 原文透传研究版**　目标是用户照常聊天、写代码，原厂模型读取完整输入，站方只负责授权和结算。无需本机模型，无须预设问题。当前提供本机协议实验、账号导出核对和离线证明检查，尚未建立可供私密对话的生产线路。
 
-## 站主能够下载全部记录，怎样继续用？
+## 站主拿着订阅账号，能不能照常用原厂模型？
 
-举例来说，你想知道内部订单系统为什么一直出现 `ETIMEDOUT`，但日志里有客户名、服务地址和项目代号。先让中转一次回答一组公开问题。在本机用日志选出对应解释、统计错误并生成排查简报。站主可以知道你取过整组资料，但从这份请求看不出你选了哪一题。
+**服务器侧已有可行原型，账号侧要单独证明。** [基于 Sub2API 的公开实现](https://github.com/SipengXie2024/confidential-llm-router)将 TLS 终点移进硬件隔离区，原厂照常处理请求。若账号持有人还能通过历史、导出或管理接口取得同一份原文，转发加密无法阻止这次读取。账号所有权本身也不足以证明每种产品都能回看每次调用。
 
-![公开问题先交给中转，收回全部答案，再在本机加入私人资料。](docs/assets/private-work.svg)
+![两条独立路径。原始请求经受验证的隔离区交给原厂，账号持有人还可能从原厂直接读回副本。](docs/assets/native-flow.svg)
 
-| 用法 | 中转站能看到 | 留在本机 |
-| --- | --- | --- |
-| 写通知、整理会议、摘录、报价、排查日志 | 全套固定问题与通用模板 | 姓名、原文、数字、日志、最终成稿 |
-| 查阅整组问答 | 所有问题和所有答案 | 实际选择、追问与匹配结果 |
-| 带回其他公开回答 | 你自行在站点问过的公开话题 | 后续的私人检索词和原句选择 |
-| 私密自由对话 | 无需联系站点，可选用预取的通用步骤顺序 | 上下文和回答交给可信离线引擎 |
+[原厂端点与功能对照](docs/native-inference.md#product) · [真实中转源码](docs/relay-internals.md#native) · [用自己的虚构请求复测](docs/native-audit.md) · [核验公开 Nitro 证明](docs/nitro.md)
 
-**本机对照实验** · 12 份不同私料，站点只观测到一种公开请求体。账号导出对 12 个私密标记均为零命中。普通直发对照能读到原文。关闭模拟站点后，12 份成稿和 6 个问答选择都能在本机完成。[实验过程与限制](docs/private-work.md#evidence) · [原始统计](docs/data/work.json) · [查看公开问题](examples/public-request.json)
+### 同样的请求与回复，三种不同的账号结果
 
-如果必须让原厂模型阅读完整私料，而站主又能导出同一条记录，无法保证站主看不到原文。工作台不向远端提交脱敏草稿、可逆编码、原文哈希或私密追问。模板与本地检索能力有限，无法等价替代远端对任意原文的推理。
+在本机用 Responses、Messages、Chat Completions 三种请求格式，分别传入代码、带上文追问、带调用 ID 的工具结果。每轮都从另一条连接用同一模拟账号查实时记录和导出。
+
+| 模拟账号权限 | 客户端与模拟上游逐字节一致 | 普通历史条数 | 生成时可读、结束后可导出 |
+| --- | --- | --- | --- |
+| 持有人只能查用量 | 9 / 9 | 0 | 0 / 9 |
+| 持有人可以查正文 | 9 / 9 | 0 | 9 / 9 |
+| 从第二轮才开启查看 | 9 / 9 | 0 | 6 / 9，含首轮代码 |
+
+第三组尤其值得注意。第一轮没有可导出的内容，第二轮为了正常推理重新带上了第一轮。**一次检查通过，不足以保护后续的整段对话。**
+
+以上是四进程、双段 TLS 1.3 的可复现实验。宿主网络捕获未检出测试标记。普通进程无法抵挡机器管理员读取内存。三组权限由模拟源站实现，真实订阅调用与真实推理次数均为 0。[逐轮记录](docs/data/native.json) · [测量方法](docs/native-audit.md#worlds) · [为何不能以关闭历史代替账号隔离](docs/native-inference.md#proof)
 
 ## 站主控制订阅池，给中转加密还有用吗？
 
@@ -79,20 +84,26 @@ cd RelaySignet
 node bin/relaysignet.mjs serve
 ```
 
-打开终端给出的 `http://127.0.0.1:随机端口`。Windows 也可以双击 `RelaySignet.cmd`。选择「私密工作台」，先试内置示例，再用「导入中转回答」试用模拟回答。选择「订阅池验证」查看受控实验。用 `Ctrl+C` 停止服务。
+打开终端给出的 `http://127.0.0.1:随机端口`。Windows 也可以双击根目录的 `RelaySignet.cmd`。选择「订阅池验证 → 原文透传与导出核对」，切换账号权限。也可用随机标记在本机检查已获授权的测试导出。用 `Ctrl+C` 停止服务。
 
-<p align="center">
-  <img src="docs/assets/work.png" alt="私密工作台。左侧填写虚构资料，右侧仅在本机生成寄送确认短信。" width="100%">
-</p>
+![原生 API 对照界面，第一轮无记录，到第二轮旧代码可被账号持有人读回。](docs/assets/native-header.png)
 
-[在工作台使用中转回答](docs/private-work.md#start) · [私密自由对话](docs/private-work.md#chat) · [本地检查接口](docs/quickstart.md#guard) · [命令行](docs/quickstart.md#cli) · [核对发布包](docs/releases.md)
+本机已有 OpenSSL 3.x 时可以直接运行下列实验。第一条会重新建立本机 TLS 连接，第二条离线检查一份公开历史证明。
+
+```sh
+node bin/relaysignet.mjs native
+node bin/relaysignet.mjs nitro test/fixtures/nitro/aws_nitro_document.base64
+```
+
+[核对导出](docs/native-audit.md#markers) · [独立本机工作台](docs/private-work.md) · [本地检查接口](docs/quickstart.md#guard) · [命令行](docs/quickstart.md#cli) · [核对发布包](docs/releases.md)
 
 ## 它检查什么
 
 | 要弄清的问题 | 今天可以做什么 | 深入了解 |
 | --- | --- | --- |
 | 谁能看到正文 | 本机识别候选信息、手动遮盖、查看预览，按需加密保存 | [本地处理](docs/quickstart.md#editor) |
-| 账号回看有风险时还能怎么用 | 领取通用模板和问答，本机处理私料。使用可信离线模型进行多轮对话 | [可用路径](docs/private-work.md) |
+| 原厂能否收到原文 | 原样运送自定义请求和原生流式事件，单独检查账号能否看见副本 | [原厂推理](docs/native-inference.md) |
+| 哪些额外任务可在本机独立完成 | 领取通用模板和问答，本机处理私料。使用可信离线模型进行多轮对话 | [可用路径](docs/private-work.md) |
 | 站主控制订阅池会怎样 | 对照入站密文、宿主持钥、TLS 出站、工作区副本、账号回看和隐蔽换号 | [25 项号池实验](docs/subscription-pools.md) |
 | 站主还能不能从原厂回看 | 分开检查账号控制权、找回、设备、组织、历史、文件、导出、日志和云任务 | [账号风险](docs/account.md) |
 | 连接是否可信 | 用一次性挑战、策略签名、会话公钥绑定模拟验证，检查换节点、过期、撤销与调试环境 | [信任边界](docs/architecture.md) |
@@ -104,8 +115,9 @@ node bin/relaysignet.mjs serve
 
 ## 技术与架构
 
-![真实文本只在本机处理。合成流程依次经过独立客户端、密文入口、模拟隔离程序与合成上游。](docs/assets/architecture.svg)
+![基础回执实验的离线流程。合成流程依次经过独立客户端、密文入口、模拟隔离程序与合成上游。](docs/assets/architecture.svg)
 
+- **原生请求** · 独立测量入口和出口 TLS、流式首段、调用与结果关联、账号第二会话和逐字节完整性。公开 API 文档、真实网关实现、本机模拟结果分别归档。
 - **独立客户端** · 私密工作台与编辑器禁止页面发起数据连接。可选的公开下载器、回环检查代理与离线对话服务分别启动。公开下载器不读标准输入或会话。
 - **合成中转** · 使用 Web Crypto 的 Ed25519、X25519、HKDF-SHA-256 和 AES-256-GCM。宿主接口接收密文和固定计量字段。可用 `--loopback` 复现两跳 HTTP 传输。
 - **订阅池实验** · 用独立进程、临时证书、回环 TLS 1.3 和模拟权限视图对照谁能看到什么。开放的是固定实验场景，不能填入外部网关或真实账号。
@@ -143,7 +155,7 @@ node --test
 
 我们参考了 [Sub2API](https://github.com/Wei-Shaw/sub2api)、[New API](https://github.com/QuantumNous/new-api)、[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) 和 [LiteLLM](https://github.com/BerriAI/litellm) 的实际请求链路，把模型映射、流式转换、账号调度与结算问题整理成可复现的实验。证明与验签设计借鉴了 [Trustee](https://github.com/confidential-containers/trustee)、[proof-of-observation](https://github.com/focuxdot/proof-of-observation) 和 [Cosign](https://github.com/sigstore/cosign)。
 
-这些项目没有作为运行依赖打包。具体借鉴点、未集成部分和原始链接见[来源与致谢](docs/references.md)。
+这些项目没有作为运行依赖打包。原文转发研究尤其参考 [Confidential LLM Router](https://github.com/SipengXie2024/confidential-llm-router) 与 [AEGIS 论文](https://arxiv.org/abs/2606.16358)。具体借鉴点和未集成部分见[来源与致谢](docs/references.md)。项目代码使用 MIT，随附的[公开 Nitro 测试样本](test/fixtures/nitro/README.md)单独遵照 Apache 2.0。
 
 ## 参与项目
 
