@@ -20,12 +20,30 @@ export const products = fixed({
 export const owners = fixed({ station: '站主或共享号池', user: '用户自有', unknown: '归属不明' })
 export const choices = fixed({ unknown: '无法确认', exposed: '站方可访问', declared: '自查未发现' })
 
-export function newAccount(product = 'unknown', owner = 'unknown') {
-  return { product, owner, access: Object.fromEntries(Object.keys(axes).map(key => [key, 'unknown'])) }
+export const sources = fixed({
+  unknown: '额度来源无法核实', pool: '共享订阅额度池', unauthorized: '已知未获授权的转接',
+  own: '本人订阅与本人授权', api: '商业 API 或获授权网关'
+})
+
+export function newAccount(product = 'unknown', owner = 'unknown', source = 'unknown') {
+  return { product, owner, source, access: Object.fromEntries(Object.keys(axes).map(key => [key, 'unknown'])) }
+}
+
+// This is a self-report, never a legal or technical certification of the route.
+export function assessSource(source) {
+  insist(typeof source === 'string' && Object.hasOwn(sources, source), 'BAD_SOURCE')
+  return {
+    source, evidence: 'self-report-only', realPoolTest: 'not-performed',
+    permission: source === 'unauthorized' ? 'reported-unauthorized' : 'unverified',
+    risk: ['unauthorized', 'pool'].includes(source) ? 'risk' : 'unknown',
+    privateSend: false
+  }
 }
 
 export function assessAccount(account) {
-  exact(account, ['product', 'owner', 'access'])
+  const hasSource = !!account && Object.hasOwn(account, 'source')
+  exact(account, hasSource ? ['product', 'owner', 'source', 'access'] : ['product', 'owner', 'access'])
+  if (hasSource) assessSource(account.source)
   const { product, owner, access } = account
   insist(typeof product === 'string' && typeof owner === 'string' &&
     Object.hasOwn(products, product) && Object.hasOwn(owners, owner), 'BAD_ACCOUNT')
@@ -53,10 +71,13 @@ export function assessAccount(account) {
 // No caller-supplied flag can enable a real data plane in this release.
 export function preflight(account) {
   const result = assessAccount(account)
+  const provenance = assessSource(account.source ?? 'unknown')
   return {
-    account: result, destination: 'device-only', network: 'disabled',
+    account: result, provenance, destination: 'device-only', network: 'disabled',
+    privacy: result.risk === 'risk' || provenance.risk === 'risk' ? 'risk' : 'unverified',
     isolation: 'no-production-trust', allowPrivate: false,
-    reasons: [result.reason, 'NO_PRODUCTION_ATTESTATION'],
+    reasons: [result.reason, provenance.risk === 'risk' ? 'UNTRUSTED_SOURCE' : 'SOURCE_UNVERIFIED',
+      'NO_PRODUCTION_ATTESTATION'],
     metadataIfRelayed: ['account', 'ip', 'time', 'traffic-size', 'usage']
   }
 }

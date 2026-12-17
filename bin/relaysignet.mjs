@@ -15,6 +15,7 @@ import { benchmark } from '../src/lab/benchmark.mjs'
 import { runLab } from '../src/lab/run.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { VERSION } from '../src/protocol/policy.mjs'
+import { experiments } from '../src/pool/cases.mjs'
 
 const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
   'serve   [--port 0] [--open]             Local UI, 127.0.0.1 only',
@@ -22,6 +23,7 @@ const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
   'scan    [--preview]                     Plain UTF-8 text on stdin, counts by default',
   'account                                 Account JSON on stdin, no credentials',
   'probe                                   Read-only host capability hints',
+  'pool    [--scenario sealed-export]        Synthetic subscription pool, local TLS wire audit',
   'demo    [--scenario normal] [--sample code] [--loopback] [--out NEW_DIR]',
   'verify  FILE --trust CHECKPOINT         Offline verification with a separate local anchor',
   'share   FILE --trust CHECKPOINT         Redacted summary, no IDs or answer',
@@ -31,7 +33,7 @@ const help = 'RelaySignet ' + VERSION + ' · local-only / synthetic lab\n' + [
 const allowed = {
   serve: ['port', 'open'], guard: ['port'], account: [], probe: [], list: [], scan: ['preview'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
-  bench: ['rounds', 'budget', 'scenario']
+  bench: ['rounds', 'budget', 'scenario'], pool: ['scenario']
 }
 function print(data) { process.stdout.write(JSON.stringify(data, null, 2) + '\n') }
 
@@ -79,7 +81,12 @@ async function main() {
   insist(positionals.length === (needsFile ? 1 : 0), 'USAGE')
   if (command === 'serve' || command === 'guard') return start(command, opts)
   if (command === 'probe') return print(probeHost())
-  if (command === 'list') return print({ scenarios, samples: Object.keys(cases) })
+  if (command === 'list') return print({ scenarios, samples: Object.keys(cases),
+    pool: Object.fromEntries(Object.entries(experiments).map(([key, item]) => [key, item.label])) })
+  if (command === 'pool') {
+    const { auditAllPools, auditPool } = await import('../src/pool/audit.mjs')
+    return print(opts.scenario === undefined ? await auditAllPools() : await auditPool(opts.scenario))
+  }
   if (command === 'account') return print(preflight(JSON.parse(await readLimited(process.stdin, 8192))))
   if (command === 'scan') {
     const data = scan(await readLimited(process.stdin, TEXT_LIMIT))

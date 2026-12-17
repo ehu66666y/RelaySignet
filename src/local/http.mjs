@@ -8,6 +8,8 @@ const host = '127.0.0.1'
 const files = new Map([
   ['/', 'web/index.html'], ['/web/app.mjs', 'web/app.mjs'], ['/web/style.css', 'web/style.css'],
   ['/web/render.mjs', 'web/render.mjs'], ['/web/editor.mjs', 'web/editor.mjs'],
+  ['/web/pool.mjs', 'web/pool.mjs'], ['/src/pool/cases.mjs', 'src/pool/cases.mjs'],
+  ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
     'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault',
@@ -93,6 +95,12 @@ export function serve(port = 0) {
     const file = files.get(req.url)
     if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) return respond(res, 404, { error: 'NOT_FOUND' })
     const body = await readFile(new URL('../../' + file, import.meta.url))
+    // Chromium treats JSON modules as connections. Keep connect-src 'none'
+    // and expose only the pre-recorded, re-serialized public fixture as JS.
+    if (file === 'docs/data/pool.json') {
+      const json = JSON.stringify(JSON.parse(decode(body)))
+      return respond(res, 200, Buffer.from('export default ' + json + '\n'), mimes.mjs)
+    }
     respond(res, 200, body, mimes[file.split('.').pop()])
   })
 }

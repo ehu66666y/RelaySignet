@@ -13,6 +13,20 @@
 | 回传 | 将 SSE 事件转换为用户端格式，提取模型和用量 | 转换前记录上游原始标识，客户端核对序号、结束和摘要 |
 | 对账 | 预扣、计量、结算、退款、写用量记录 | 后台只拿必要用量，单独出示报价、实际扣款和缺失证据 |
 
+<a id="pool-routing"></a>
+
+## 订阅池与普通 API 单一上游有什么不同
+
+站内 API key 可能只标识付款用户。中转系统还能另外选择本次使用的上游授权主体。相同会话可以优先尝试原有绑定，遇到不可用状态后也可能改变。源码中有以下可核查的证据：
+
+| 证据 | 实现体现的机制 | 对隐私验证的影响 |
+| --- | --- | --- |
+| Sub2API [用量窗口结构](https://github.com/Wei-Shaw/sub2api/blob/3e3708377f131b084439f51fdeb435138b076a9d/backend/internal/service/account_usage_service.go#L222-L240) | 账号使用量具有不同时间窗口 | 站内扣款与上游额度消耗不能混为同一笔证明 |
+| Sub2API [按上下文选择账号](https://github.com/Wei-Shaw/sub2api/blob/3e3708377f131b084439f51fdeb435138b076a9d/backend/internal/service/openai_account_scheduler.go#L438-L482)和[失败决策](https://github.com/Wei-Shaw/sub2api/blob/3e3708377f131b084439f51fdeb435138b076a9d/backend/internal/handler/openai_gateway_handler.go#L1108-L1127) | 已有响应、会话与失败状态会参与选择 | 每一次尝试都要重新绑定账号，不应让私密请求被静默重放 |
+| CLIProxyAPI [会话关联说明](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/sdk/cliproxy/auth/selector.go#L1373-L1382)和[执行时的提供方选择](https://github.com/router-for-me/CLIProxyAPI/blob/b2b8f863e3a867de90e219f162b455b4d41f7bae/sdk/cliproxy/auth/conductor_execution.go#L1995-L2008) | 会话与授权主体可以关联，失效时存在更换路径 | 会话标识或一次握手不足以证明长期使用同一订阅主体 |
+
+这些代码只说明实现可以怎样工作，不能认定某个部署正在使用未获授权的订阅池。站主从哪里获得额度、是否有权转接以及实际扣了哪个账号，需要独立证据。参见[从实验台观察暗中换号](subscription-pools.md)。
+
 ## Sub2API · 订阅账号和出站插件
 
 以 OpenAI 兼容的 Responses 入口为例。

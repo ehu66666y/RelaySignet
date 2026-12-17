@@ -1,5 +1,6 @@
 import { canonical, decode, insist, MAX_BYTES, parseWire, safeCode } from '../src/core/codec.mjs'
-import { axes, choices, owners, preflight, products } from '../src/core/account.mjs'
+import { axes, choices, owners, preflight, products, sources } from '../src/core/account.mjs'
+import { initPool } from './pool.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { VERSION } from '../src/protocol/policy.mjs'
 import { benchmark } from '../src/lab/benchmark.mjs'
@@ -9,7 +10,7 @@ import { initEditor } from './editor.mjs'
 import { $, blank, download, element, fillSelect, list, notify, refusal, renderBenchmark, renderReceipt } from './render.mjs'
 
 function navigate() {
-  const pages = ['check', 'account', 'lab', 'verify']
+  const pages = ['check', 'pool', 'account', 'lab', 'verify']
   const hash = location.hash.slice(1)
   const current = pages.includes(hash) ? hash : 'check'
   for (const key of pages) {
@@ -26,7 +27,9 @@ function updateAccount() {
   const owner = $('owner').value
   const product = $('product').value
   const access = Object.fromEntries(Object.keys(axes).map(k => [k, $('access-' + k).value]))
-  const { account } = preflight({ owner, product, access })
+  const source = $('source').value
+  const { account, provenance, privacy } = preflight({ owner, product, access, source })
+  const riskySource = provenance.risk === 'risk'
   const risk = { risk: '存在回看风险', unknown: '权限尚未确认', unverified: '仅有自查结论' }[account.risk]
   const reason = {
     risk: '站方控制账号或具有访问权限。即使网关隔离成功，仍可能从上游回看。',
@@ -34,25 +37,32 @@ function updateAccount() {
     unverified: '未发现站方权限，仍缺少可独立核验的证据。优先考虑使用自己控制的官方客户端。'
   }[account.risk]
   $('product-note').textContent = products[product].note
-  $('account-status').textContent = risk
-  $('account-status').className = 'big' + (account.risk === 'risk' ? ' warn' : '')
+  $('account-status').textContent = riskySource ? '额度来源存在风险' : risk
+  $('account-status').className = 'big' + (privacy === 'risk' ? ' warn' : '')
   $('account-reason').textContent = reason
+  $('source-reason').textContent = riskySource ?
+    '即使上游能返回回答，也不能证明订阅获准转接，或证明真实扣费账号与承诺相同。' :
+    '所选来源属于用户自述，未独立验证上游授权。'
   list($('access-details'), [
+    ['额度来源', sources[source], riskySource],
+    ['转接授权', source === 'unauthorized' ? '自报未获授权' : '未独立验证', riskySource],
     ['站方可访问', account.exposed.length + ' 项', account.exposed.length > 0],
     ['无法确认', account.unknown.length + ' 项'],
     ['自查未发现', account.declared.length + ' 项'],
     ['独立证明', '无'], ['私密外发', '关闭']
   ])
   list($('account-glance'), [
+    ['额度来源', sources[source], riskySource],
     ['上游账号', owners[owner], owner === 'station'],
     ['账号回看', risk, account.risk !== 'unverified'],
     ['节点隔离', '未验证']
   ])
-  $('risk-note').textContent = reason
+  $('risk-note').textContent = riskySource ? $('source-reason').textContent : reason
 }
 
 function initAccounts() {
   fillSelect($('owner'), owners)
+  fillSelect($('source'), sources)
   fillSelect($('product'), products)
   for (const [key, text] of Object.entries(axes)) {
     const label = element('label', text)
@@ -67,12 +77,13 @@ function initAccounts() {
   }
   $('reset-account').onclick = () => {
     $('owner').value = 'unknown'
+    $('source').value = 'unknown'
     $('product').value = 'unknown'
     resetRights()
     updateAccount()
   }
   $('account').onchange = event => {
-    if (['owner', 'product'].includes(event.target.id)) resetRights()
+    if (['owner', 'product', 'source'].includes(event.target.id)) resetRights()
     updateAccount()
   }
   $('reset-account').click()
@@ -163,6 +174,7 @@ for (const button of document.querySelectorAll('[data-close]')) button.onclick =
 window.addEventListener('hashchange', navigate)
 navigate()
 initEditor()
+initPool()
 initAccounts()
 initLab()
 initVerifier()

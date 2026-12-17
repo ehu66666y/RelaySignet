@@ -10,6 +10,8 @@ export const labels = fixed({
 // into a report. Context-sensitive matches deliberately favour review.
 const rules = [
   ['secret', /-----BEGIN [A-Z0-9 ]{0,32}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]{0,32}PRIVATE KEY-----|$)/gu],
+  ['secret', /(?:https?|ftps?|postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?|socks5):\/\/([^\s/?#@]{1,512}@)/giu, 1],
+  ['secret', /(?:\b(?:api[_ -]?key|password|passphrase|secret|access[_ -]?token|auth(?:orization)?|token)|口令|密码|密钥|令牌)["']?\s*[:=：]\s*("(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?)/giu, 1],
   ['secret', /(?<![\w-])(?:sk-(?:ant-|proj-)?|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[A-Za-z0-9_./+=-]{8,}/gu],
   ['secret', /(?:\b(?:api[_ -]?key|password|passphrase|secret|access[_ -]?token|auth(?:orization)?|token)|口令|密码|密钥|令牌)["']?\s*[:=：]\s*["']?(?:bearer\s+|basic\s+)?([^\s,;<>"'，。；]{3,})/giu, 1],
   ['secret', /\bBearer\s+([A-Za-z0-9._~+/=-]{6,})/giu, 1],
@@ -23,7 +25,7 @@ const rules = [
   ['account', /(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)/gu],
   ['name', /(?:姓名|联系人|收件人|我的名字是|我叫|客户名)[：:\s]*([\p{Script=Han}·]{2,8}|[A-Z][A-Za-z'-]{1,24}(?: [A-Z][A-Za-z'-]{1,24}){0,3})/gu, 1],
   ['name', /\b(?:my name is|full name|recipient|contact)\s*[:=]?\s+([a-z'-]{2,24}(?: [a-z'-]{2,24}){0,3})/giu, 1],
-  ['address', /(?:地址|住址|住在|寄到|送至|address)[：:\s]*([^\n\r，。；;<>]{4,128})/giu, 1],
+  ['address', /(?:地址|住址|住在|寄到|送至|address)[：:\s]*([^\n\r，。；;,<>]{4,128})/giu, 1],
   ['address', /[\p{Script=Han}]{2,9}(?:省|自治区|市)[\p{Script=Han}\d-]{1,30}(?:路|街|巷|大道|小区|村)\s*\d{1,6}(?:号|弄)[\p{Script=Han}\d-]{0,24}/gu],
   ['address', /\b\d{1,6}\s(?:[a-z.'-]{1,24}\s){1,5}(?:avenue|ave|lane|road|street|drive|blvd|rd|st)\b/giu]
 ]

@@ -88,7 +88,21 @@ def run(browser, url, tmp):
     expect(draft).to_have_value(original)
     assert requests == after_load, "editor or vault unexpectedly requested a resource"
 
+    page.locator('nav a[href="#pool"]').click()
+    expect(page.locator("#pool-result")).to_contain_text("账号导出仍可读")
+    page.locator('[data-case="host-key"]').click()
+    expect(page.locator("#pool-result")).to_contain_text("宿主仍读到原文")
+    page.locator('[data-case="slot-false"]').click()
+    expect(page.locator("#pool-result")).to_contain_text("模拟账本实际扣 B")
+    expect(page.locator("#pool-result")).to_contain_text("slot-A")
+    expect(page.locator("#pool-result")).to_contain_text("slot-B")
+    check_layout(page)
+    page.locator('[data-case="private-stop"]').click()
+    expect(page.locator("#pool-result")).to_contain_text("实际策略结果")
     page.locator('nav a[href="#account"]').click()
+    page.locator("#source").select_option("unauthorized")
+    expect(page.locator("#account-status")).to_contain_text("来源存在风险")
+    page.locator("#source").select_option("unknown")
     page.locator("#owner").select_option("station")
     expect(page.locator("#account-status")).to_contain_text("风险")
     page.locator("#owner").select_option("user")
@@ -144,7 +158,7 @@ def run(browser, url, tmp):
     assert "SAMPLE-ONLY" not in draft.input_value()
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     assert not foreign and not errors, (foreign, errors)
-    print("PASS: 4 views / 6 widths / local mask / encrypted vault / offline interoperability / no external page requests")
+    print("PASS: 5 views / 6 widths / quota-pool evidence / local mask / encrypted vault / offline interoperability / no external page requests")
 
 
 if __name__ == "__main__":

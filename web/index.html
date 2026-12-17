@@ -33,6 +33,7 @@
     <a href="#check" class="brand"><img src="/assets/relaysignet.svg" alt="" width="38" height="38">RelaySignet</a>
     <nav aria-label="工作区">
       <a href="#check" aria-current="page">发送前检查</a>
+      <a href="#pool">订阅池验证</a>
       <a href="#account">账号权限</a>
       <a href="#lab">回执实验室</a>
       <a href="#verify">离线验签</a>
@@ -104,18 +105,52 @@
           <div class="row"><h2>访问风险</h2><a class="push inline-link" href="#account">逐项核查<svg><use href="#i-arrow"/></svg></a></div>
           <dl id="account-glance"></dl>
           <p class="aside-note" id="risk-note"></p>
+          <a class="inline-link pool-link" href="#pool">站主控制订阅池时，谁能回看？<svg><use href="#i-arrow"/></svg></a>
         </div>
       </aside>
     </div>
   </section>
 
+  <section id="pool" class="page" hidden>
+    <div class="intro"><div><p class="kicker">02 &nbsp; / &nbsp; SUBSCRIPTION POOL</p>
+      <h1>订阅池验证</h1><p>假设站主管理网关和订阅账号。分别检查转发过程、账号回看和额度归属。</p></div>
+      <span class="limited">本机合成实测记录 · 未接入真实平台</span></div>
+    <div class="pool-choices" aria-label="典型对照">
+      <button data-case="outbound">只加密出站</button>
+      <button data-case="host-key">宿主持钥</button>
+      <button data-case="sealed-export">密文与导出</button>
+      <button data-case="sealed-mask">本地遮盖</button>
+      <button data-case="slot-false">上游报错账号</button>
+      <button data-case="private-stop">真实外发策略</button>
+    </div>
+    <div class="columns reverse">
+      <aside>
+        <div class="paper pad stack">
+          <label>全部场景 <span id="pool-count"></span><select id="pool-case"></select></label>
+          <div class="row"><button id="pool-prev" class="plain"><svg><use href="#i-left"/></svg>上一个</button>
+            <button id="pool-next" class="plain push">下一个<svg><use href="#i-arrow"/></svg></button></div>
+          <p id="pool-meta"></p>
+        </div>
+        <div class="route reading">
+          <p class="kicker">本次隐私判断</p>
+          <h2 class="big">共享号池有风险</h2>
+          <p>所有实验都禁止真实私密外发。宿主接口未检出标记，不代表整机管理员读不到内存，也不能排除官方账号回看。</p>
+          <a class="inline-link" href="#account">检查我的额度来源<svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="paper pad reading"><h2>怎样复测？</h2><p>本页只读取随版本附带的记录。命令行可重新启动本地四进程实验，需已有 OpenSSL。</p><code class="run-code" id="pool-command"></code></div>
+      </aside>
+      <div class="paper pad" id="pool-result" aria-live="polite"></div>
+    </div>
+  </section>
+
   <section id="account" class="page" hidden>
-    <div class="intro"><div><p class="kicker">02 &nbsp; / &nbsp; ACCOUNT ACCESS</p>
+    <div class="intro"><div><p class="kicker">03 &nbsp; / &nbsp; ACCOUNT ACCESS</p>
       <h1>账号权限</h1><p>按真实上游账号核查。无需输入用户名、密码或 API 密钥。</p></div>
       <button class="border" id="reset-account">重置自查</button>
     </div>
     <div class="columns">
       <div class="paper pad">
+        <label class="source-picker">额度来源（按已知情况填写）<select id="source"></select></label>
         <div class="dual">
           <label>上游产品<select id="product"></select></label>
           <label>账号控制权<select id="owner"></select></label>
@@ -128,7 +163,7 @@
         <div class="paper pad">
           <p class="kicker">隐私判断</p>
           <h2 class="big" id="account-status" aria-live="polite"></h2>
-          <p id="account-reason"></p><dl id="access-details"></dl>
+          <p id="account-reason"></p><p id="source-reason"></p><dl id="access-details"></dl>
           <a class="button solid wide" href="#check">返回发送前检查<svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="paper pad reading"><h2>什么能作为证据？</h2>
@@ -139,7 +174,7 @@
   </section>
 
   <section id="lab" class="page" hidden>
-    <div class="intro"><div><p class="kicker">03 &nbsp; / &nbsp; SYNTHETIC LAB</p>
+    <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; SYNTHETIC LAB</p>
       <h1>回执实验室</h1><p>使用内置合成题模拟中转。不会读取编辑框、调用外部服务或使用订阅额度。</p></div>
       <span class="limited">软件模拟 · 无真实硬件证明</span></div>
     <div class="columns reverse">
@@ -169,7 +204,7 @@
   </section>
 
   <section id="verify" class="page" hidden>
-    <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
+    <div class="intro"><div><p class="kicker">05 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
       <h1>离线验签</h1><p>请使用本机原先保存的核对文件。拒绝仅凭回执附带的公钥建立信任。</p></div></div>
     <div class="columns reverse">
       <aside>
@@ -207,6 +242,7 @@
     <h3>谁能看到我输入的文字？</h3><p>内容在当前浏览器处理。此页只加载本机静态资源。设备管理员、浏览器扩展、输入法和屏幕录制仍可能读到文字。请使用自己信任的设备。</p>
     <h3>没有检测结果就能安全外发吗？</h3><p>规则会漏掉身份线索，尤其是自述、项目名和组合信息。可以选中文本手动遮盖，或直接清空。原文发生变化时会清除手动范围。</p>
     <h3>为什么看不到发送按钮？</h3><p>当前版本只做本地检查和合成实验。站方的账号找回、历史、文件、导出和组织权限均需单独核查，模拟回执不会解锁外发。</p>
+    <h3>共享订阅池加密以后就安全吗？</h3><p>若解密密钥在普通宿主上，站主仍能读到正文。即使普通宿主只转密文，账号端也可能有副本。订阅池验证页可以逐项查看这些受控实验。</p>
     <h3>怎样试一次模型核对？</h3><p>打开回执实验室，选择“展示同名，上游换模”。对照请求、发送、上游返回和界面四个标识。即使答案与参考相同，模型标识也可能不同。</p>
     <h3>如何保存？</h3><p>只有明确选择加密保存，才会下载包含原文的加密文件。请保管口令。回执实验室的下载只含合成数据，分享请优先使用脱敏摘要。</p>
   </div>

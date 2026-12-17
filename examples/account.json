@@ -1,6 +1,7 @@
 {
   "product": "chatgpt",
   "owner": "station",
+  "source": "pool",
   "access": {
     "recovery": "exposed",
     "sessions": "unknown",

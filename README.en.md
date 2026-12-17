@@ -5,6 +5,12 @@
 
 **Real text stays on your device.** Version 0.1.0 has no production upstream connector, hardware trust root or account verification service. The receipt lab only accepts IDs from a fixed synthetic corpus. Its keys and policy are created locally for each experiment.
 
+## Primary threat model — operator-controlled subscription pools
+
+[25 controlled experiments](docs/subscription-pools.md) separate the ordinary host, processing worker, mock provider and test client. The worker establishes real TLS 1.3 over a local TCP relay. When the host holds the decryption key, encrypted ingress can still lead to plaintext processing. With a separate worker, the test operator can still read retained copies through a simulated account export. An upstream that reports slot A while charging slot B can generate the same observable evidence as an honest one.
+
+These experiments use synthetic accounts and local processes only. They cannot establish hardware isolation, real subscription eligibility or the prevalence of these practices. [Machine-readable observations](docs/data/pool.json)
+
 ## Run locally
 
 Use Node.js 24 or newer. No dependency installation, API key or subscription is required.
@@ -19,8 +25,11 @@ Open the printed loopback URL. The Chinese UI provides a text preview, manual ma
 
 ## Verify the worked example
 
+The optional pool wire experiment and full test suite require an existing OpenSSL executable. The local UI and basic receipt lab require only Node.js and a modern browser.
+
 ```sh
 node bin/relaysignet.mjs verify examples/alias/receipt.json --trust examples/alias/checkpoint.json
+node bin/relaysignet.mjs pool --scenario sealed-export
 node bin/relaysignet.mjs demo --scenario alias --loopback --out my-run
 node bin/relaysignet.mjs share my-run/lab.receipt.json --trust my-run/local.trust.json
 node bin/relaysignet.mjs list

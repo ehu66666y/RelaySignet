@@ -4,6 +4,8 @@
 
 **第一次使用**　先读[三分钟上手](quickstart.md)。如果只想知道“我的对话会不会被站主看到”，直接看[基础问答](faq.md)和[账号回看风险](account.md)。
 
+**核心场景**　[站主控制订阅池时的 25 项受控实验](subscription-pools.md)。从普通宿主持钥、工作程序副本、上游导出到静默换号，逐层检查保密边界。
+
 | 你的问题 | 入口 | 能在这里找到什么 |
 | --- | --- | --- |
 | 如何安装、接入本地聊天工具 | [使用指南](quickstart.md) | 图形界面、自查清单、回环接口、命令行 |
@@ -27,6 +29,7 @@
 | 本地检查 | [编辑器](../web/editor.mjs) · [候选识别](../src/core/privacy.mjs) · [加密保存](../src/core/vault.mjs) |
 | 权限决策 | [账号检查](../src/core/account.mjs) · [固定策略](../src/protocol/policy.mjs) |
 | 合成中转 | [客户端](../src/lab/run.mjs) · [宿主](../src/lab/station.mjs) · [模拟工作区](../src/lab/worker.mjs) · [合成上游](../src/lab/upstream.mjs) |
+| 号池实测 | [实验台](../src/pool/audit.mjs) · [进程边界](../src/pool/peers.mjs) · [模拟账号视图](../src/pool/provider.mjs) · [断言](../test/pool.test.mjs) |
 | 复核 | [传输加密](../src/protocol/crypto.mjs) · [回执](../src/protocol/receipt.mjs) · [账务](../src/core/billing.mjs) |
 | 实测 | [本地接口](../test/local.test.mjs) · [策略与回执](../test/protocol.test.mjs) · [隐私](../test/privacy.test.mjs) · [浏览器](../scripts/ui-smoke.py) |
 

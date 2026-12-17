@@ -14,6 +14,9 @@ const patterns = [
   ['secret', 'sk-proj-DEMO_EXAMPLE_ONLY'], ['secret', 'artificial-private-value', 'Authorization: Bearer '],
   ['secret', 'testing_0123456789', '"api_key": "'], ['secret', 'dummy-pass-987', '密码：'],
   ['secret', '-----BEGIN PRIVATE KEY-----\nSECRET-SYNTHETIC-BLOCK\n-----END PRIVATE KEY-----'],
+  ['secret', 'example-user:example-pass@', 'https://'],
+  ['secret', 'synthetic multi word value', 'password: "'],
+  ['secret', "artificial sample with spaces'", "密码：'"],
   ['secret', '-----BEGIN PRIVATE KEY-----\nINCOMPLETE-TEST']
 ]
 for (const [kind, marker, prefix = ''] of patterns) {

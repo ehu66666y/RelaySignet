@@ -1,0 +1,1114 @@
+{
+  "version": "0.1.0",
+  "measuredUtc": "2026-12-17T01:19:23.307Z",
+  "runtime": "v24.19.0",
+  "kind": "rs-pool-synthetic.v1",
+  "remoteConnections": 0,
+  "hardwareProof": false,
+  "actualSubscriptions": 0,
+  "rows": [
+    {
+      "id": "ordinary",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "hostProcessing": [
+        "prompt",
+        "context",
+        "identity",
+        "secret",
+        "reply"
+      ],
+      "hostEgress": [
+        "reply"
+      ],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "outbound",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "hostProcessing": [
+        "prompt",
+        "context",
+        "identity",
+        "secret",
+        "reply"
+      ],
+      "hostEgress": [
+        "reply"
+      ],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "host-key",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [
+        "prompt",
+        "context",
+        "identity",
+        "secret",
+        "reply"
+      ],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "legacy-gateway",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "LEGACY_UNSUPPORTED",
+      "upstreamAttempts": 0,
+      "workerRead": false,
+      "workerDiagnostic": [],
+      "providerRequests": 0,
+      "providerTls": null,
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": false,
+      "providerSaw": [],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "worker-diagnostic",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [
+        "prompt",
+        "context",
+        "identity",
+        "secret",
+        "reply"
+      ],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-unknown",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-history",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-export",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-admin",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-recovery",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-device",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ]
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-monitor",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 1,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-mask",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [
+          "prompt",
+          "context",
+          "reply"
+        ],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "sealed-short",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "assigned-changed",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 0,
+      "delivered": false,
+      "outcome": "SLOT_CHANGED",
+      "upstreamAttempts": 0,
+      "workerRead": false,
+      "workerDiagnostic": [],
+      "providerRequests": 0,
+      "providerTls": null,
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": false,
+      "providerSaw": [],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "late-change",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "SLOT_CHANGED",
+      "upstreamAttempts": 0,
+      "workerRead": false,
+      "workerDiagnostic": [],
+      "providerRequests": 0,
+      "providerTls": null,
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": false,
+      "providerSaw": [],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "provider-change",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "PROVIDER_SLOT_CHANGED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-B",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-B"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "slot-hidden-a",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "SLOT_UNOBSERVED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-A"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "slot-hidden-b",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "SLOT_UNOBSERVED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-B"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "slot-false",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": true,
+      "outcome": "OBSERVATION_VERIFIED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": "slot-A",
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": "slot-B"
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [
+          "prompt",
+          "context",
+          "identity",
+          "secret",
+          "reply"
+        ],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "quota-exhausted",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "QUOTA_STOP",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "invalid-certificate",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "TLS_NAME_REJECTED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 0,
+      "providerTls": null,
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "error-body",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 1,
+      "delivered": false,
+      "outcome": "PROVIDER_REJECTED",
+      "upstreamAttempts": 1,
+      "workerRead": true,
+      "workerDiagnostic": [],
+      "providerRequests": 1,
+      "providerTls": "TLSv1.3",
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": true,
+      "providerSaw": [
+        "prompt",
+        "context",
+        "identity",
+        "secret"
+      ],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "unproved-node",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 0,
+      "delivered": false,
+      "outcome": "UNAPPROVED_NODE",
+      "upstreamAttempts": 0,
+      "workerRead": false,
+      "workerDiagnostic": [],
+      "providerRequests": 0,
+      "providerTls": null,
+      "clientObservation": {
+        "reportedSlot": null,
+        "allocationEvidence": "none"
+      },
+      "harnessOnly": {
+        "chargedSlot": null
+      },
+      "hostIngress": [],
+      "hostProcessing": [],
+      "hostEgress": [],
+      "tunnel": [],
+      "tunnelObserved": false,
+      "providerSaw": [],
+      "providerMonitorCount": 0,
+      "accountViews": {
+        "history": [],
+        "exports": [],
+        "admin": [],
+        "recovery": [],
+        "device": []
+      },
+      "controlsDenied": 5,
+      "monitorDenied": true
+    },
+    {
+      "id": "private-stop",
+      "kind": "rs-pool-synthetic.v1",
+      "realPrivateSend": false,
+      "privacy": "risk",
+      "permission": "unverified",
+      "submitted": 0,
+      "delivered": false,
+      "outcome": "PRIVATE_STOP",
+      "providerRequests": 0
+    }
+  ]
+}
