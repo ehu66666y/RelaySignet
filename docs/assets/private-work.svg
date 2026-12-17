@@ -11,7 +11,7 @@
   </style>
   <rect width="1160" height="436" rx="18" fill="#f5f5ef"/>
   <text x="34" y="43" class="title">同一组公开问题，许多不同的私密任务</text>
-  <text x="1126" y="41" class="key" text-anchor="end">RELAYSIGNET  /  0.2</text>
+  <text x="1126" y="41" class="key" text-anchor="end">RELAYSIGNET  /  LOCAL</text>
   <path d="M34 65H1126" stroke="#cdd8d0"/>
   <text x="34" y="99" class="key">01 / PUBLIC</text>
   <text x="36" y="130" class="bold">先准备公开资料</text>

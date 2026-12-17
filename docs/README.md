@@ -2,6 +2,8 @@
 
 # RelaySignet 文档
 
+**隐私与安全**　[按问题查找风险和处置方法](security.md) · [核对中转地址](safety-checks.md#address) · [清理代码与日志](safety-checks.md#text) · [已经泄露怎么办](incident.md)。
+
 **第一次使用**　先读[三分钟上手](quickstart.md)。如果只想知道“我的对话会不会被站主看到”，直接看[基础问答](faq.md)和[账号回看风险](account.md)。
 
 **隐私告警**　[查看导出密文的提醒](alerts.md) · [复测模拟账号回看](alerts.md#lab) · [接入独立签名源](alerts.md#integrate) · [延迟与漏报边界](validation.md#alerts)。
@@ -32,6 +34,7 @@
 
 | 模块 | 关键代码 |
 | --- | --- |
+| 隐私与安全 | [目录来源](security.md) · [离线查询](../web/security.mjs) · [地址比对](../src/core/endpoint.mjs) · [出站地址检查](../src/local/public-dns.mjs) · [防护测试](../test/security.test.mjs) |
 | 隐私告警 | [签名格式](../src/alerts/protocol.mjs) · [验签和记录](../src/alerts/monitor.mjs) · [独立接入](../src/local/observer.mjs) · [用户界面](../web/alerts.mjs) · [双窗口验收](../scripts/alerts-smoke.py) |
 | 公开问题与本机处理 | [固定问题](../src/work/public.mjs) · [独立下载器](../bin/public-kit.mjs) · [生成](../src/work/compose.mjs) · [查阅](../src/work/reference.mjs) · [本机对话](../src/local/private-chat.mjs) |
 | 站主管理全部记录 | [原文对照与导出复测](../src/pool/work-audit.mjs) · [机器可读记录](data/work.json) |

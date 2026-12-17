@@ -1,5 +1,7 @@
 import { request } from 'node:https'
 import { exact, insist } from '../core/codec.mjs'
+import { inspectEndpoint } from '../core/endpoint.mjs'
+import { publicLookup } from './public-dns.mjs'
 import { parseKit, publicRequest } from '../work/public.mjs'
 import { modelPost } from './model-wire.mjs'
 
@@ -8,7 +10,8 @@ import { modelPost } from './model-wire.mjs'
 export async function downloadKit(options, transport = request) {
   exact(options, ['origin', 'model', 'token'], 'PUBLIC_OPTIONS')
   const { origin, model, token } = options
-  insist(typeof origin === 'string' && /^https:\/\/[a-z0-9.-]+(?::[1-9]\d{0,4})?$/u.test(origin), 'HTTPS_ORIGIN_REQUIRED')
+  insist(typeof origin === 'string' && /^https:\/\/[a-z0-9.-]+(?::[1-9]\d{0,4})?$/u.test(origin) &&
+    inspectEndpoint({ endpoint: origin }).status !== 'blocked', 'HTTPS_ORIGIN_REQUIRED')
   const url = new URL(origin)
   insist(url.origin === origin && url.hostname.includes('.') &&
     !url.hostname.endsWith('.') && !url.hostname.endsWith('.localhost') &&
@@ -17,6 +20,7 @@ export async function downloadKit(options, transport = request) {
   const body = publicRequest(model)
   const reply = await modelPost(transport, {
     hostname: url.hostname, port: url.port || 443, minVersion: 'TLSv1.2', rejectUnauthorized: true,
+    servername: url.hostname, lookup: publicLookup(url.hostname),
     headers: { authorization: 'Bearer ' + token }
   }, body, 45000)
   return parseKit(reply)

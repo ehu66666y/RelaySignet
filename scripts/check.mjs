@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseInput, parseWire } from '../src/core/codec.mjs'
+import { readGuide } from '../src/core/guide.mjs'
+import { checkHome } from './review-home.mjs'
 import { auditStatement } from '../src/core/statement.mjs'
 import { experiments, poolMode } from '../src/pool/cases.mjs'
 import { PROFILE, REVISION, VERSION } from '../src/protocol/policy.mjs'
@@ -65,7 +67,7 @@ assert.equal(catalog.versions[0].privateChat, 'trusted-loopback-only')
 assert.equal(catalog.versions[0].protocol, PROFILE.protocol)
 assert.equal(catalog.versions[0].version, VERSION)
 
-const docs = ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
+const docs = ['README.md', 'README.en.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md',
   ...['docs', 'examples', '.github', 'test/fixtures'].flatMap(files).filter(f => f.endsWith('.md'))]
 let links = 0
 for (const doc of docs) {
@@ -87,7 +89,11 @@ assert.doesNotMatch(html, /<(script|link|img)[^>]+(?:src|href)=["']https?:/iu)
 const ids = [...html.matchAll(/\bid="([^"]+)"/gu)].map(match => match[1])
 assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id')
 for (const icon of html.matchAll(/<use href="#([^"]+)"/gu)) assert(ids.includes(icon[1]))
-for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs', 'web/alerts.mjs']) {
+const guide = readGuide(read('docs/security.md'))
+for (const name of ['README.md', 'README.en.md']) checkHome(name, read(name), guide)
+assert.deepEqual(guide.sections.map(s => s.id), ['entry', 'content', 'gateway', 'provider', 'tools', 'integrity', 'evidence', 'ops', 'response'])
+assert(guide.sections.every(g => g.rows.length >= 7))
+for (const f of ['web/editor.mjs', 'web/app.mjs', 'web/render.mjs', 'web/work.mjs', 'web/native.mjs', 'web/alerts.mjs', 'web/security.mjs']) {
   for (const match of read(f).matchAll(/\$\('([a-z-]+)'\)/gu)) assert(ids.includes(match[1]), 'Missing id ' + match[1])
 }
 const worker = read('src/local/client/alert-worker.mjs')
@@ -97,7 +103,7 @@ assert.deepEqual([...worker.matchAll(/\b(?:EventSource|fetch)\(([^,\n)]+)/gu)].m
 assert.doesNotMatch(read('src/local/observer.mjs'), /node:https|process\.|child_process|readFile|private-chat|demo\.mjs/u)
 assert.match(html, /大幅提升你对受保护线路的信任程度/u)
 assert.match(read('README.md'), /大幅提升你对受保护线路的信任程度/u)
-for (const file of ['assets/relaysignet.svg', 'docs/assets/architecture.svg', 'docs/assets/edition.svg',
+for (const file of ['assets/relaysignet.svg', 'docs/assets/architecture.svg', 'docs/assets/edition.svg', 'docs/assets/overview.svg',
   'docs/assets/private-work.svg', 'docs/assets/native-flow.svg']) {
   assert.doesNotMatch(read(file), /<script|<foreignObject|(?:href|src)=(?!["']#)|\son\w+=/iu)
 }

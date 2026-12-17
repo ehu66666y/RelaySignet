@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 import { spawn } from 'node:child_process'
 import { canonical, insist, integer, MAX_BYTES, parseInput, parseWire, safeCode } from '../src/core/codec.mjs'
 import { preflight } from '../src/core/account.mjs'
+import { inspectEndpoint } from '../src/core/endpoint.mjs'
 import { auditStatement } from '../src/core/statement.mjs'
 import { scan, TEXT_LIMIT } from '../src/core/privacy.mjs'
 import { guard, readLimited, serve } from '../src/local/http.mjs'
@@ -31,6 +32,7 @@ const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' 
   '                                        Chat only with your trusted offline loopback engine',
   'node bin/public-kit.mjs                  Preview the fixed public request in a separate process',
   'scan    [--preview]                     Plain UTF-8 text on stdin, counts by default',
+  'endpoint                                Offline base URL comparison, JSON on stdin',
   'account                                 Account JSON on stdin, no credentials',
   'bill                                    Manual tariff and usage JSON on stdin',
   'probe                                   Read-only host capability hints',
@@ -44,7 +46,7 @@ const help = 'RelaySignet ' + VERSION + ' · local workspace / synthetic lab\n' 
   'list                                    Available lab scenarios and samples'
 ].join('\n')
 const allowed = {
-  serve: ['port', 'open', 'alert-trust'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'],
+  serve: ['port', 'open', 'alert-trust'], guard: ['port'], account: [], bill: [], probe: [], list: [], scan: ['preview'], endpoint: [],
   work: ['task', 'kit', 'show'], 'work-test': [], consult: ['show'],
   chat: ['port', 'engine-port', 'engine-model', 'trust-engine', 'kit'],
   demo: ['scenario', 'sample', 'out', 'loopback'], verify: ['trust'], share: ['trust'],
@@ -119,6 +121,7 @@ async function main() {
   const needsFile = ['verify', 'share', 'nitro'].includes(command)
   insist(positionals.length === (needsFile ? 1 : 0), 'USAGE')
   if (command === 'serve' || command === 'guard') return start(command, opts)
+  if (command === 'endpoint') return print(inspectEndpoint(parseInput(await readLimited(process.stdin, 16384))))
   if (command === 'chat') return startChat(opts)
   if (command === 'nitro') {
     const { inspectNitro } = await import('../src/nitro/evidence.mjs')

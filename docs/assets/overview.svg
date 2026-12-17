@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="334" viewBox="0 0 1100 334" role="img" aria-labelledby="title desc">
+  <title id="title">RelaySignet 的两条核验路径</title>
+  <desc id="desc">独立审计源产生访问记录，验签后在用户端告警。本机中转实验生成回执，核对模型、参数和费用。本机还可独立检查地址和文本。</desc>
+  <style>
+    text { font-family: system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; fill:#173f38 }
+    .title { font-size:25px; font-weight:650 }
+    .note { font-size:19px; fill:#49615d }
+    .over { font-size:14px; font-weight:650; letter-spacing:2px }
+    .label { font-size:17px; font-weight:550 }
+    .ivory { fill:#fffdf6 }
+    .mint { fill:#c1e2d6 }
+    .rust { fill:#a23821 }
+    .line { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:2.5 }
+  </style>
+  <rect width="1100" height="334" rx="19" fill="#f4f5ef"/>
+  <rect x="24" y="24" width="282" height="286" rx="13" fill="#123f38"/>
+  <g class="line" stroke="#c1e2d6" transform="translate(52 55)">
+    <rect width="49" height="33" rx="4"/>
+    <path d="M24 34v9m-12 0h25M15 16l6 6L34 10"/>
+  </g>
+  <text x="53" y="144" class="title ivory">独立客户端</text>
+  <text x="53" y="174" class="over mint">RELAYSIGNET</text>
+  <path d="M53 200h223" stroke="#fff" stroke-opacity=".25"/>
+  <text x="53" y="238" class="note ivory">中转地址 · 敏感信息</text>
+  <text x="53" y="274" class="note ivory">账号权限 · 加密保存</text>
+  <g fill="#fffefa" stroke="#d3dbd4" stroke-width="1.5">
+    <rect x="440" y="24" width="234" height="133" rx="11"/>
+    <rect x="440" y="177" width="234" height="133" rx="11"/>
+    <rect x="790" y="24" width="286" height="133" rx="11"/>
+    <rect x="790" y="177" width="286" height="133" rx="11"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="557" y="80" class="title">事件验签</text>
+    <text x="557" y="118" class="note">来源、会话与顺序</text>
+    <text x="557" y="233" class="title">回执核对</text>
+    <text x="557" y="271" class="note">模型、参数与费用</text>
+    <text x="373" y="87" class="label rust">隐私告警</text>
+    <text x="732" y="87" class="label rust">签名事件</text>
+    <text x="373" y="240" class="label">差异报告</text>
+    <text x="732" y="240" class="label">实验回执</text>
+  </g>
+  <g class="line">
+    <path stroke="#a23821" d="M421 102h-96l8-7m-8 7 8 7m441-7H690l8-7m-8 7 8 7"/>
+    <path stroke="#176451" d="M421 255h-96l8-7m-8 7 8 7m441-7H690l8-7m-8 7 8 7"/>
+    <g stroke="#a23821" transform="translate(815 59)">
+      <path d="M3 22c4-4 3-7 4-12a9 9 0 0 1 18 0c1 5 0 8 4 12H3ZM13 27q3 4 6 0"/>
+    </g>
+    <g stroke="#176451" transform="translate(815 212)">
+      <rect x="1" y="1" width="30" height="12" rx="3"/><rect x="1" y="19" width="30" height="12" rx="3"/>
+      <path d="M7 7h3m-3 18h3m10-18h5m-5 18h5"/>
+    </g>
+  </g>
+  <text x="860" y="82" class="title">独立审计源</text>
+  <text x="820" y="118" class="note">访问、读取与导出记录</text>
+  <text x="860" y="235" class="title">本机中转实验</text>
+  <text x="820" y="271" class="note">模拟网关与上游账号</text>
+</svg>

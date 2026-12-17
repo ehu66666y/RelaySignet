@@ -47,6 +47,8 @@
 
 技术基础使用 [Node.js Web Crypto](https://nodejs.org/api/webcrypto.html)、[Ed25519](https://www.rfc-editor.org/rfc/rfc8032.html)、[X25519](https://www.rfc-editor.org/rfc/rfc7748.html)、[HKDF](https://www.rfc-editor.org/rfc/rfc5869.html) 和受限的 [JSON 规范化思路](https://www.rfc-editor.org/rfc/rfc8785.html)。真实账号政策的官方出处集中在[账号权限](account.md)中。
 
+[New API](https://github.com/QuantumNous/new-api) 的能力清单和 [LiteLLM](https://github.com/BerriAI/litellm) 的场景化入口也用于比对首页信息层级。RelaySignet 按本机操作、核对证据和读者角色组织，单次更新另写入变更记录。安全风险分类及参考来源见[隐私与安全指南](security.md)。
+
 ## 怎样整合
 
 用户端保留一套本地检查与权限判断。中转入口只接收密文帧，工作区集中处理转换、上游连接与计量证据，核验器用原有信任锚输出分开的结论。后续替换模拟证明和合成上游时，不能增加让站方选择弱保护的路径。外部代码若在未来引入，需另行记录具体版本、许可证、改动及分发义务。

@@ -128,6 +128,22 @@ mark[data-kind="address"], mark[data-kind="account"] { background: #f3e8d1; colo
 .legend span { display: flex; align-items: center; gap: 6px }
 .legend mark { padding: 4px; height: 10px; width: 10px; margin: 0; border-radius: 2px; filter: saturate(1.9) brightness(.88) }
 .footnote { padding-block: 16px; color: var(--muted); font-size: 13px }
+.editor-actions { display: flex; gap: 16px; justify-content: space-between; align-items: center }
+.editor-actions button { font-size: 13px }
+#editor-signals { margin: 4px 0 0; padding-inline-start: 18px; line-height: 1.8 }
+.inspect-dialog { width: min(92vw, 570px); max-height: 92dvh; overflow: auto }
+.inspect-dialog h2 { font-size: 23px }
+.inspect-dialog > p, #endpoint-result p { margin-top: 9px; font-size: 14px; color: var(--muted) }
+.inspect-dialog label { margin: 17px 0 6px }
+.inspect-dialog label small { margin-left: 5px; color: var(--muted) }
+.inspect-dialog input { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: white; padding: 10px 12px; font: 14px/1.65 var(--mono) }
+.inspect-dialog .actions { margin-top: 20px; flex-wrap: wrap; gap: 12px }
+#draft-content, #endpoint-result { margin: 18px 0 0; padding: 15px 17px; background: var(--ground); border-left: 3px solid #7d9386 }
+#draft-content { font: 14px/1.8 var(--mono); max-height: 42dvh; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto }
+@media (max-width: 600px) {
+  .editor-actions { flex-wrap: wrap; gap: 10px }
+  .inspect-dialog { padding: 18px }
+}
 .warn, #vault-error { color: var(--seal) !important }
 .route { background: #143f39; border-radius: 12px; color: #fcf6e9; padding: 23px 25px }
 .route .kicker { font-family: inherit; font-size: 14px; color: #c6ddd4; letter-spacing: .06em }
@@ -501,5 +517,55 @@ dialog .iconbtn { margin-right: -7px }
   #alerts-open > span { clip-path: inset(100%); position: absolute; width: 1px; height: 1px; overflow: hidden }
   #alerts-popup { gap: 8px; padding: 14px }
   #alerts-popup .actions { gap: 10px }
+}
+/* The searchable guide is a reading surface, with a single index and
+   text labels for the scope of every control. */
+.trust-note a { color: var(--pine); font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
+.guide-search { display: grid; grid-template-columns: minmax(0, 1fr) 178px auto auto; align-items: center; gap: 18px; padding: 16px 20px }
+.guide-search input, .guide-search select { margin: 0; min-width: 0; width: 100% }
+#guide-count { font: 13px/1.6 var(--mono); color: var(--green); white-space: nowrap }
+#guide-category { display: none }
+.guide-layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 26px }
+.guide-layout aside { position: sticky; top: 18px }
+.guide-layout aside p, .guide-empty { font-size: 13px; line-height: 1.85; color: var(--muted); margin: 0 12px }
+#guide-topics { display: grid; gap: 3px }
+#guide-topics button { justify-content: space-between; padding: 11px 13px; font-size: 14px; white-space: normal; text-align: left }
+#guide-topics button span:last-child { font: 12px var(--mono) }
+#guide-topics button:hover { background: #e4ebe3 }
+#guide-topics [aria-pressed="true"], #guide-topics [aria-pressed="true"]:hover { background: var(--pine); color: var(--paper) }
+#guide-body section { margin: 0 0 34px }
+#guide-body h2 { font: 650 21px/1.6 var(--serif); color: var(--pine); padding: 4px 0 10px; border-bottom: 2px solid #6c9186 }
+#guide-body details { border-bottom: 1px solid var(--line) }
+#guide-body summary { list-style: none; cursor: pointer; display: flex; gap: 18px; padding: 16px 13px; align-items: center; font-weight: 580 }
+#guide-body summary::-webkit-details-marker { display: none }
+#guide-body summary::after { content: '+'; color: var(--green); font: 20px/1 var(--mono) }
+#guide-body details[open] summary::after { content: '−' }
+#guide-body summary:hover, #guide-body details[open] { background: var(--paper); color: var(--green) }
+#guide-body small { flex: none; margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 550; border-radius: 4px }
+.method-0 { background: var(--soft); color: var(--pine) }
+.method-1 { background: #e0ebf2; color: #285575 }
+.method-2 { background: #f3e8d1; color: #72521a }
+.method-3 { background: #e8e7e2; color: #53534c }
+#guide-body dl { padding: 0 24px 20px 14px; display: grid; grid-template-columns: 62px 1fr; gap: 9px 19px; font-size: 14px; color: var(--text); line-height: 1.8 }
+#guide-body dt { color: var(--muted) }
+#guide-body dd { font-weight: 400; text-align: left; overflow-wrap: anywhere }
+@media (max-height: 700px) {
+  .guide-layout aside { position: static }
+}
+@media (max-width: 865px) {
+  .guide-layout { display: block; margin-top: 18px }
+  .guide-layout aside { position: static; gap: 10px; margin-bottom: 18px; min-width: 0 }
+  #guide-topics { display: none }
+  #guide-category { display: block; grid-column: 1 / -1 }
+  .guide-search { grid-template-columns: minmax(0, 1fr) auto auto; padding: 14px; gap: 10px }
+  .guide-search input { grid-column: 1 / -1 }
+}
+@media (max-width: 500px) {
+  #guide-body summary { padding: 14px 4px; gap: 9px; font-size: 14px }
+  #guide-body h2 { font-size: 19px }
+  #guide-body dl { display: block; padding: 0 14px 15px }
+  #guide-body dt { margin-top: 10px; font-size: 12px }
+  #guide-body small { font-size: 11px; padding-inline: 5px }
+  .guide-search select { font-size: 13px; padding-inline: 5px }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

@@ -4,10 +4,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { canonical, insist } from '../src/core/codec.mjs'
 import { attestArchive, sha256, verifyArchive } from './archive-proof.mjs'
+import { reviewRelease } from './review-home.mjs'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', windowsHide: true }).trim()
 insist(!git('status', '--porcelain'), 'DIRTY_TREE')
+reviewRelease()
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 insist(/^\d+\.\d+\.\d+$/u.test(version), 'BAD_VERSION')
 const commit = git('rev-parse', 'HEAD')

@@ -1,7 +1,7 @@
 {
   "name": "relaysignet",
-  "version": "0.4.0",
-  "description": "Research on AI relay privacy, native API transport, account access and model receipts",
+  "version": "0.5.0",
+  "description": "Local checks for AI relay addresses, sensitive logs, account access, signed alerts, model receipts and billing",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -16,6 +16,7 @@
     "work-test": "node bin/relaysignet.mjs work-test",
     "test": "node --test",
     "check": "node scripts/check.mjs",
+    "review:home": "node scripts/review-home.mjs",
     "bench": "node bin/relaysignet.mjs bench",
     "release": "node scripts/release.mjs"
   }

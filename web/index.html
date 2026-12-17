@@ -55,7 +55,7 @@
   <section id="check" class="page">
     <div class="intro">
       <div><p class="kicker">01 &nbsp; / &nbsp; LOCAL REVIEW</p>
-        <h1>发送前检查</h1><p>先检查文本中的身份线索，再确认谁能看到内容。</p></div>
+        <h1>发送前检查</h1><p>核对中转地址，标出文本、代码和日志里可能暴露的信息。</p></div>
       <div class="actions">
         <button class="plain" id="vault-open"><svg><use href="#i-up"/></svg>打开密文</button>
         <button class="border" id="vault-save"><svg><use href="#i-lock"/></svg>加密保存</button>
@@ -64,7 +64,7 @@
     <div class="trust-note">
       <svg aria-hidden="true"><use href="#i-shield"/></svg>
       <div><strong>采用 RelaySignet、正确部署并通过用户端独立验证的 AI 中转站，可以大幅提升你对受保护线路的信任程度。</strong>
-        <p>请核对本次连接和账号权限。仅凭站方声明或接入标志，无法证明全站安全。</p></div>
+        <p>从地址和账号权限查起，再核对回执和访问记录。<a href="#security">隐私与安全指南</a></p></div>
       <button id="alerts-status" class="plain" aria-haspopup="dialog">检查告警通道</button>
     </div>
     <div class="columns">
@@ -91,7 +91,11 @@
           <div class="preview-text" id="output" dir="auto"></div>
           <div class="legend" id="legend"></div>
         </div>
-        <div class="footnote" id="advice">占位符仅用于本地预览，仍需人工检查上下文。</div>
+        <div class="footnote editor-actions">
+          <div><p id="advice">请检查替换预览中的上下文。</p>
+            <ul id="editor-signals" hidden></ul></div>
+          <button class="border" id="draft-open" aria-haspopup="dialog"><svg><use href="#i-download"/></svg>保存遮盖稿</button>
+        </div>
       </div>
       <aside>
         <div class="route">
@@ -111,9 +115,9 @@
             </g>
           </svg>
           <div class="route-label"><span>本机</span><span>中转站</span><span>上游服务</span></div>
-          <div class="route-caption"><h2>正文留在本机</h2><p>本页只做本机检查。想看完整问题经过网关后，账号能否再读到它？</p></div>
+          <div class="route-caption"><h2>正文留在本机</h2><p>先比对实际地址与可信来源，再查看模拟账号可取回的记录。</p></div>
+          <button class="button continue wide" id="endpoint-open" aria-haspopup="dialog">核对中转地址<svg><use href="#i-arrow"/></svg></button>
           <a class="button continue" href="#native">查看原文透传实验<svg><use href="#i-arrow"/></svg></a>
-          <a class="button continue" href="#work">打开私密工作台<svg><use href="#i-arrow"/></svg></a>
         </div>
         <div class="paper readout">
           <div class="row"><h2>访问风险</h2><a class="push inline-link" href="#account">逐项核查<svg><use href="#i-arrow"/></svg></a></div>
@@ -350,9 +354,60 @@
         <button id="share-report" class="border exports" hidden>下载脱敏摘要</button></div>
     </div>
   </section>
+  <section id="security" class="page" hidden>
+    <div class="intro">
+      <div><p class="kicker">SECURITY GUIDE</p>
+        <h1>隐私与安全指南</h1><p>沿着一次中转查找风险，展开查看当前措施和下一步。</p></div>
+      <a class="button border" href="#check">返回发送前检查</a>
+    </div>
+    <div class="guide-search paper">
+      <input id="guide-query" aria-label="搜索风险" autocomplete="off" spellcheck="false" type="search" maxlength="100" placeholder="搜索关键词，例如 Cookie、回看、工具调用">
+      <select id="guide-category" aria-label="按主题筛选"></select>
+      <select id="guide-method" aria-label="按处理方式筛选"></select>
+      <button class="plain" id="guide-reset">重置</button>
+      <span id="guide-count" role="status"></span>
+    </div>
+    <div class="guide-layout">
+      <aside>
+        <div id="guide-topics" role="group" aria-label="按主题筛选"></div>
+        <p>本机防护由程序直接执行。本机检查提供线索，合成实验用于复现风险。部署要求由运营方另行落实。</p>
+      </aside>
+      <div id="guide-body"></div>
+    </div>
+  </section>
 </main>
-<footer class="wrap"><span>RelaySignet <span id="version"></span></span><span>本地处理 · 无云端同步 · 不自动保存</span></footer>
+<footer class="wrap"><span>RelaySignet <span id="version"></span></span><a class="inline-link" href="#security">隐私与安全指南</a><span>本地处理 · 无云端同步 · 不自动保存</span></footer>
 
+<dialog id="endpoint-dialog" class="inspect-dialog" aria-labelledby="endpoint-heading">
+  <div class="row">
+    <div><p class="kicker">BASE URL</p><h2 id="endpoint-heading">核对中转地址</h2></div>
+    <button type="button" class="plain iconbtn push" data-close aria-label="关闭地址检查"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <p>只在本机比对文字。请填写基础地址，密钥留在原配置里。</p>
+  <form id="endpoint-form" autocomplete="off">
+    <label for="endpoint-current">客户端中的实际地址</label>
+    <input id="endpoint-current" spellcheck="false" autocapitalize="off" autocomplete="off" type="text" placeholder="https://relay.example.invalid/v1" required>
+    <label for="endpoint-known">用来对照的可信地址 <small>可选</small></label>
+    <input id="endpoint-known" spellcheck="false" autocapitalize="off" autocomplete="off" type="text" placeholder="从另一条独立渠道核实的地址">
+    <div class="actions">
+      <button type="submit" class="solid">检查地址</button>
+      <button type="button" class="plain" id="endpoint-sample">试试相似域名</button>
+    </div>
+  </form>
+  <div id="endpoint-result" role="status" hidden></div>
+</dialog>
+<dialog id="draft-dialog" class="inspect-dialog" aria-labelledby="draft-heading">
+  <div class="row">
+    <div><p class="kicker">PLAIN TEXT</p><h2 id="draft-heading">核对遮盖稿</h2></div>
+    <button type="button" class="plain iconbtn push" data-close aria-label="关闭遮盖稿"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <p>即将保存下方纯文本。已重新检查链接、长串编码和隐藏字符。请核对上下文，补遮项目名、代码和其他仍可识别的内容。</p>
+  <pre id="draft-content" tabindex="0" aria-label="即将保存的纯文本"></pre>
+  <div class="actions">
+    <button id="draft-save" class="solid"><svg><use href="#i-download"/></svg>下载 .txt</button>
+    <button data-close class="plain">返回编辑</button>
+  </div>
+</dialog>
 <dialog id="bill-dialog">
   <div class="row"><h2>复算站方账单</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
   <p class="measure-note">只填同币种的用量、报价和扣款。输入总量包含缓存输入。没有缓存时相关两格都填 0，缺证据请留空。</p>

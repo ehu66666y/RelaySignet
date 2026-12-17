@@ -2,7 +2,8 @@ import { createServer } from 'node:http'
 import { timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { decode, insist, integer, parseInput, random, Refusal } from '../core/codec.mjs'
-import { scan, textOnly, labels, TEXT_LIMIT } from '../core/privacy.mjs'
+import { guidance, scan, textOnly, labels, TEXT_LIMIT } from '../core/privacy.mjs'
+import { readGuide } from '../core/guide.mjs'
 
 const host = '127.0.0.1'
 const files = new Map([
@@ -13,9 +14,10 @@ const files = new Map([
   ['/web/pool-data.mjs', 'docs/data/pool.json'],
   ['/web/native.mjs', 'web/native.mjs'], ['/web/native-data.mjs', 'docs/data/native.json'],
   ['/web/alerts.mjs', 'web/alerts.mjs'],
+  ['/web/security.mjs', 'web/security.mjs'], ['/web/security-data.mjs', 'docs/security.md'],
   ['/assets/relaysignet.svg', 'assets/relaysignet.svg'],
   ...[
-    'core/codec', 'core/account', 'core/privacy', 'core/billing', 'core/vault', 'core/statement', 'core/markers',
+    'core/codec', 'core/account', 'core/privacy', 'core/endpoint', 'core/billing', 'core/vault', 'core/statement', 'core/markers',
     'work/public', 'work/builtin', 'work/compose', 'work/reference',
     'protocol/crypto', 'protocol/policy', 'protocol/receipt',
     'lab/authority', 'lab/corpus', 'lab/benchmark', 'lab/run', 'lab/station', 'lab/worker', 'lab/upstream'
@@ -102,6 +104,10 @@ export async function serve(port = 0, alertTrust, { lab = false } = {}) {
     const file = files.get(req.url)
     if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) return respond(res, 404, { error: 'NOT_FOUND' })
     const body = await readFile(new URL('../../' + file, import.meta.url))
+    if (file === 'docs/security.md') {
+      const data = JSON.stringify(readGuide(decode(body)))
+      return respond(res, 200, Buffer.from('export default ' + data + '\n'), mimes.mjs)
+    }
     // Chromium treats JSON modules as connections. Keep connect-src 'none'
     // and expose only the pre-recorded, re-serialized public fixture as JS.
     if (file === 'docs/data/pool.json' || file === 'docs/data/native.json') {
@@ -137,8 +143,9 @@ export function inspectChat(data) {
   }).join('\n')
   const { summary } = scan(text)
   const details = Object.entries(summary.counts).map(([k, n]) => labels[k] + ' ' + n).join('，')
+  const notes = summary.warnings.filter(k => Object.hasOwn(guidance, k)).map(k => guidance[k])
   const content = '仅本机检查，未调用模型。发现 ' + summary.total + ' 处候选信息。' +
-    (details ? details + '。' : '') + '仍需人工检查上下文，私密外发已关闭。'
+    (details ? details + '。' : '') + notes.join('') + '仍需人工检查上下文，私密外发已关闭。'
   return {
     id: 'local-' + random(12), object: 'chat.completion', created: Math.floor(Date.now() / 1000), model,
     choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }]

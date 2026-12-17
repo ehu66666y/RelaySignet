@@ -1,5 +1,6 @@
 import { bytes, decode, insist, MAX_BYTES } from '../src/core/codec.mjs'
-import { labels, scan } from '../src/core/privacy.mjs'
+import { guidance, labels, redactedDraft, scan } from '../src/core/privacy.mjs'
+import { endpointAdvice, inspectEndpoint } from '../src/core/endpoint.mjs'
 import { saveText, loadText } from '../src/core/vault.mjs'
 import { $, download, element, notify } from './render.mjs'
 
@@ -23,7 +24,10 @@ function update() {
   $('clear').disabled = !text
   $('fill').disabled = text === example
   $('advice').classList.remove('warn')
-  $('advice').textContent = '占位符仅用于本地预览。姓名、地址和上下文可能漏检，请人工复核。'
+  $('advice').textContent = '可选中原文手动补遮，再保存一份纯文本副本。'
+  const signals = $('editor-signals')
+  signals.replaceChildren()
+  signals.hidden = true
   $('reveal').setAttribute('aria-pressed', String(revealing))
   $('reveal').querySelector('span').textContent = revealing ? '恢复遮盖' : '本地还原'
   output.classList.toggle('empty', !text.trim())
@@ -60,11 +64,13 @@ function update() {
         label.append(dot, labels[kind] + ' × ' + n)
         legend.append(label)
       }
-      if (summary.warnings.length > 1 || !summary.total || revealing) {
+      const notes = summary.warnings.filter(k => Object.hasOwn(guidance, k))
+      for (const key of notes) signals.append(element('li', guidance[key]))
+      signals.hidden = !notes.length
+      if (notes.length || !summary.total || revealing) {
         $('advice').classList.add('warn')
-        $('advice').textContent = revealing ? '正在本地显示原文，仅用于核对。' :
-          summary.warnings.length > 1 ? '可能包含链接、路径、隐藏字符或编码数据。请逐字复核或取消处理。' :
-          '没有找到已知格式。叙述和上下文仍可能暴露身份，外发保持关闭。'
+        $('advice').textContent = revealing ? '当前显示原文。保存遮盖稿时会重新执行替换。' :
+          notes.length ? '建议复核' : '没有命中已知格式。请检查上下文，选中文字可手动遮盖。'
       }
       valid = true
     }
@@ -73,7 +79,7 @@ function update() {
     $('advice').classList.add('warn')
     $('advice').textContent = '仅支持 32 KiB 内的有效纯文本。请缩短内容或移除控制字符。'
   }
-  for (const id of ['vault-save', 'mask', 'reveal']) $(id).disabled = !valid
+  for (const id of ['vault-save', 'mask', 'reveal', 'draft-open']) $(id).disabled = !valid
 }
 
 function replace(text) {
@@ -101,7 +107,63 @@ function openVault(save) {
   dialog.showModal()
 }
 
+function initReview() {
+  const endpoint = $('endpoint-dialog')
+  const form = $('endpoint-form')
+  const current = $('endpoint-current')
+  const known = $('endpoint-known')
+  const result = $('endpoint-result')
+  const reset = () => { result.hidden = true; result.replaceChildren() }
+  $('endpoint-open').onclick = () => endpoint.showModal()
+  form.oninput = reset
+  form.onsubmit = event => {
+    event.preventDefault()
+    reset()
+    try {
+      const report = inspectEndpoint({ endpoint: current.value, ...(known.value ? { expected: known.value } : {}) })
+      const brief = { blocked: '请暂停使用这个地址', review: '还有信息需要确认', same: '域名、端口和路径一致' }
+      result.append(element('h3', brief[report.status], report.status === 'same' ? '' : 'warn'))
+      for (const code of report.issues) result.append(element('p', endpointAdvice[code]))
+      if (report.status === 'same') result.append(element('p', '接下来可在「账号权限」逐项核对历史、导出与管理员访问。'))
+    } catch { result.append(element('p', '请检查地址格式，每项最多 2048 个字符。', 'warn')) }
+    result.hidden = false
+  }
+  $('endpoint-sample').onclick = () => {
+    if ((current.value || known.value) && !confirm('用一组虚构地址替换当前输入？')) return
+    current.value = 'https://relay.example.invalid.other.invalid/v1'
+    known.value = 'https://relay.example.invalid/v1'
+    form.requestSubmit()
+  }
+  const clearAddress = () => { form.reset(); reset() }
+  endpoint.addEventListener('close', clearAddress)
+  const review = $('draft-dialog')
+  const content = $('draft-content')
+  let file = ''
+  const clearFile = () => { file = ''; content.replaceChildren() }
+  review.addEventListener('close', clearFile)
+  $('draft-open').onclick = () => {
+    clearFile()
+    try {
+      file = redactedDraft(draft.value, manual)
+      content.textContent = file
+      review.showModal()
+      content.scrollTop = 0
+    } catch { clearFile(); notify('遮盖范围过多或内容已变化，请分段复核。') }
+  }
+  $('draft-save').onclick = () => {
+    if (file && review.open) download('relaysignet-redacted.txt', file)
+    review.close()
+  }
+  window.addEventListener('pagehide', () => {
+    if (endpoint.open) endpoint.close()
+    if (review.open) review.close()
+    clearAddress()
+    clearFile()
+  })
+}
+
 export function initEditor() {
+  initReview()
   replace(example)
   draft.addEventListener('input', () => {
     if (manual.length) notify('原文已变化，已清除手动标记，请重新检查。')

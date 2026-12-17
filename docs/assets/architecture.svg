@@ -14,7 +14,7 @@
   </defs>
   <rect width="1160" height="514" rx="18" fill="#f3f5ee"/>
   <text x="36" y="48" class="title">请求路径与信任边界</text>
-  <text x="1120" y="46" text-anchor="end" class="s muted">RELAYSIGNET  /  0.2</text>
+  <text x="1120" y="46" text-anchor="end" class="s muted">RELAYSIGNET  /  LAB</text>
   <rect x="36" y="77" width="1088" height="67" rx="9" fill="#fffcf7" stroke="#dddcd2"/>
   <circle cx="65" cy="110" r="8" fill="#a9412d"/>
   <text x="87" y="117" class="t red">真实文本</text>

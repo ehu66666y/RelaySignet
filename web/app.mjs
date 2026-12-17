@@ -4,6 +4,7 @@ import { axes, choices, owners, preflight, products, sources } from '../src/core
 import { initPool } from './pool.mjs'
 import { initNative } from './native.mjs'
 import { initAlerts, updateTitle } from './alerts.mjs'
+import { initGuide } from './security.mjs'
 import { publicReport, verifyBundle } from '../src/protocol/receipt.mjs'
 import { VERSION } from '../src/protocol/policy.mjs'
 import { benchmark } from '../src/lab/benchmark.mjs'
@@ -14,12 +15,12 @@ import { initWork } from './work.mjs'
 import { $, blank, download, element, fillSelect, list, notify, refusal, renderBenchmark, renderReceipt } from './render.mjs'
 
 function navigate() {
-  const pages = ['check', 'work', 'pool', 'account', 'lab', 'verify', 'native']
+  const pages = ['check', 'work', 'pool', 'account', 'lab', 'verify', 'native', 'security']
   const hash = location.hash.slice(1)
   const current = pages.includes(hash) ? hash : 'check'
   for (const key of pages) {
     $(key).hidden = current !== key
-    if (key === 'native') continue
+    if (key === 'native' || key === 'security') continue
     const link = document.querySelector('nav a[href="#' + key + '"]')
     if (current === key || (current === 'native' && key === 'pool')) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -230,6 +231,7 @@ for (const button of document.querySelectorAll('[data-close]')) button.onclick =
 window.addEventListener('hashchange', navigate)
 navigate()
 initAlerts()
+initGuide()
 initEditor()
 initWork()
 initPool()
