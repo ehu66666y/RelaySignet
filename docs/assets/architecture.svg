@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1160 514" width="1160" height="514">
+  <title id="title">RelaySignet 隔离架构与当前实现</title>
+  <desc id="desc">真实文本到本机检查为止。合成请求用加密分帧模拟客户端、普通宿主、隔离程序和上游。模型与计费回执向客户端返回。真实硬件证明和账号授权尚未连接。</desc>
+  <defs>
+    <style>
+      text{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#203a34}
+      .title{font-size:25px;font-weight:700}.t{font-size:20px;font-weight:650}.m{font-size:16px}.s{font-family:Consolas,monospace;font-size:14px;letter-spacing:1px}
+      .green{fill:#186756}.red{fill:#aa3c27}.muted{fill:#4f6961}.white{fill:#fffbf2}.pale{fill:#c9dfd5}
+      .a{stroke:#246859;stroke-width:2.4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l8 4-8 4" fill="none" stroke="#246859" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="514" rx="18" fill="#f3f5ee"/>
+  <text x="36" y="48" class="title">请求路径与信任边界</text>
+  <text x="1120" y="46" text-anchor="end" class="s muted">RELAYSIGNET  /  0.1</text>
+  <rect x="36" y="77" width="1088" height="67" rx="9" fill="#fffcf7" stroke="#dddcd2"/>
+  <circle cx="65" cy="110" r="8" fill="#a9412d"/>
+  <text x="87" y="117" class="t red">真实文本</text>
+  <text x="230" y="117" class="m">本地检查</text><path d="M319 110h44" class="a" marker-end="url(#arrow)"/>
+  <text x="391" y="117" class="m">仅在设备上查看或加密保存</text>
+  <g stroke="#aa3c27" stroke-width="2.5" fill="none"><circle cx="722" cy="110" r="11"/><path d="m714 118 16-16"/></g>
+  <text x="748" y="117" class="m red">没有生产信任根，外发在本机停止</text>
+  <text x="36" y="189" class="t">合成实验</text>
+  <text x="152" y="188" class="m muted">同一设备上的软件模拟，展示目标架构中的数据流</text>
+  <rect x="36" y="216" width="208" height="156" rx="11" fill="#143f39"/>
+  <text x="57" y="249" class="s pale">01 / CLIENT</text>
+  <text x="57" y="285" class="t white">独立客户端</text>
+  <text x="57" y="319" class="m pale">选取固定题目</text>
+  <text x="57" y="345" class="m pale">验证证明与会话密钥</text>
+  <rect x="329" y="216" width="208" height="156" rx="11" fill="#fffefa" stroke="#c9d4cd"/>
+  <text x="350" y="249" class="s muted">02 / HOST</text>
+  <text x="350" y="285" class="t">普通宿主</text>
+  <text x="350" y="319" class="m muted">转发密文帧</text>
+  <text x="350" y="345" class="m muted">预留额度与单独结算</text>
+  <rect x="622" y="216" width="208" height="156" rx="11" fill="#e2efe6" stroke="#86ad9a" stroke-dasharray="6 4"/>
+  <text x="643" y="249" class="s green">03 / WORKER</text>
+  <text x="643" y="285" class="t">模拟隔离程序</text>
+  <text x="643" y="319" class="m muted">解密、转换、解析流</text>
+  <text x="643" y="345" class="m muted">签发观察回执</text>
+  <rect x="915" y="216" width="209" height="156" rx="11" fill="#fffefa" stroke="#c9d4cd"/>
+  <text x="936" y="249" class="s muted">04 / MOCK</text>
+  <text x="936" y="285" class="t">合成上游</text>
+  <text x="936" y="319" class="m muted">返回文本与用量</text>
+  <text x="936" y="345" class="m muted">不访问厂商网络</text>
+  <g class="a" marker-end="url(#arrow)"><path d="M255 292h62"/><path d="M548 292h62"/><path d="M841 292h62"/>
+    <path d="M1019 373v34H141v-23"/></g>
+  <g text-anchor="middle" class="m"><text x="286" y="278" class="green">密文</text><text x="579" y="278" class="green">密文</text><text x="872" y="278" class="green">本地</text></g>
+  <rect x="338" y="389" width="484" height="36" rx="18" fill="#f3f5ee"/>
+  <text x="580" text-anchor="middle" y="413" class="m green">04 → 03 → 02 → 01　返回分片、签名回执与结算记录</text>
+  <path d="M36 446h1088" stroke="#ced9d1"/>
+  <text x="36" y="483" class="m muted">生产前提</text>
+  <text x="152" y="483" class="m">可信硬件证明</text>
+  <text x="324" y="483" class="m">可独立核实的账号权限</text>
+  <text x="570" y="483" class="m">隔离区内的上游 TLS</text>
+  <text x="1123" y="483" class="m red" text-anchor="end">当前均未开放</text>
+</svg>

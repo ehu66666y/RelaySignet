@@ -1,0 +1,200 @@
+{
+  "version": "0.1.0",
+  "corpusVersion": "rs-mini-2026-12-17.1",
+  "measuredUtc": "2026-12-17T01:02:59.955Z",
+  "runtime": "v24.19.0",
+  "controls": [
+    {
+      "kind": "relaysignet.synthetic-check.v1",
+      "corpusVersion": "rs-mini-2026-12-17.1",
+      "scenario": "normal",
+      "started": 1797469379886,
+      "comparison": "fixed-exact-reference",
+      "actualCostMicros": 0,
+      "networkCalls": 0,
+      "budgetMicros": 50000,
+      "reservedPerAttempt": 8192,
+      "simulatedMicros": 2618,
+      "planned": 5,
+      "completed": 5,
+      "stoppedForBudget": false,
+      "uniquePrompts": 5,
+      "answerMatches": 5,
+      "modelMatches": 5,
+      "durationMs": {
+        "p50": 5,
+        "p95": 5
+      },
+      "results": [
+        {
+          "sample": "code",
+          "round": 1,
+          "model": "match",
+          "behavior": "match",
+          "simulationMicros": 180,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "reasoning",
+          "round": 1,
+          "model": "match",
+          "behavior": "match",
+          "simulationMicros": 178,
+          "elapsedMs": 5
+        },
+        {
+          "sample": "chinese",
+          "round": 1,
+          "model": "match",
+          "behavior": "match",
+          "simulationMicros": 220,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "context",
+          "round": 1,
+          "model": "match",
+          "behavior": "match",
+          "simulationMicros": 1826,
+          "elapsedMs": 5
+        },
+        {
+          "sample": "tool",
+          "round": 1,
+          "model": "match",
+          "behavior": "match",
+          "simulationMicros": 214,
+          "elapsedMs": 5
+        }
+      ]
+    },
+    {
+      "kind": "relaysignet.synthetic-check.v1",
+      "corpusVersion": "rs-mini-2026-12-17.1",
+      "scenario": "alias",
+      "started": 1797469379911,
+      "comparison": "fixed-exact-reference",
+      "actualCostMicros": 0,
+      "networkCalls": 0,
+      "budgetMicros": 50000,
+      "reservedPerAttempt": 8192,
+      "simulatedMicros": 2618,
+      "planned": 5,
+      "completed": 5,
+      "stoppedForBudget": false,
+      "uniquePrompts": 5,
+      "answerMatches": 5,
+      "modelMatches": 0,
+      "durationMs": {
+        "p50": 4,
+        "p95": 5
+      },
+      "results": [
+        {
+          "sample": "code",
+          "round": 1,
+          "model": "different",
+          "behavior": "match",
+          "simulationMicros": 180,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "reasoning",
+          "round": 1,
+          "model": "different",
+          "behavior": "match",
+          "simulationMicros": 178,
+          "elapsedMs": 3
+        },
+        {
+          "sample": "chinese",
+          "round": 1,
+          "model": "different",
+          "behavior": "match",
+          "simulationMicros": 220,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "context",
+          "round": 1,
+          "model": "different",
+          "behavior": "match",
+          "simulationMicros": 1826,
+          "elapsedMs": 5
+        },
+        {
+          "sample": "tool",
+          "round": 1,
+          "model": "different",
+          "behavior": "match",
+          "simulationMicros": 214,
+          "elapsedMs": 5
+        }
+      ]
+    },
+    {
+      "kind": "relaysignet.synthetic-check.v1",
+      "corpusVersion": "rs-mini-2026-12-17.1",
+      "scenario": "wrong-answer",
+      "started": 1797469379932,
+      "comparison": "fixed-exact-reference",
+      "actualCostMicros": 0,
+      "networkCalls": 0,
+      "budgetMicros": 50000,
+      "reservedPerAttempt": 8192,
+      "simulatedMicros": 2618,
+      "planned": 5,
+      "completed": 5,
+      "stoppedForBudget": false,
+      "uniquePrompts": 5,
+      "answerMatches": 0,
+      "modelMatches": 5,
+      "durationMs": {
+        "p50": 4,
+        "p95": 5
+      },
+      "results": [
+        {
+          "sample": "code",
+          "round": 1,
+          "model": "match",
+          "behavior": "different",
+          "simulationMicros": 188,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "reasoning",
+          "round": 1,
+          "model": "match",
+          "behavior": "different",
+          "simulationMicros": 194,
+          "elapsedMs": 5
+        },
+        {
+          "sample": "chinese",
+          "round": 1,
+          "model": "match",
+          "behavior": "different",
+          "simulationMicros": 204,
+          "elapsedMs": 4
+        },
+        {
+          "sample": "context",
+          "round": 1,
+          "model": "match",
+          "behavior": "different",
+          "simulationMicros": 1834,
+          "elapsedMs": 5
+        },
+        {
+          "sample": "tool",
+          "round": 1,
+          "model": "match",
+          "behavior": "different",
+          "simulationMicros": 198,
+          "elapsedMs": 4
+        }
+      ]
+    }
+  ]
+}

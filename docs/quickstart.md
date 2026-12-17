@@ -1,0 +1,114 @@
+[首页](../README.md) / [完整文档](README.md) / 使用指南
+
+# 三分钟上手
+
+需要 Node.js 24+。用 `node -v` 检查版本。除本机 Node.js 和浏览器外，正常运行无需额外软件。没有账号注册、后台服务、遥测或 API 密钥配置。
+
+```sh
+git clone https://github.com/ehu66666y/RelaySignet.git
+cd RelaySignet
+node bin/relaysignet.mjs serve
+```
+
+也可以从 [GitHub Releases](https://github.com/ehu66666y/RelaySignet/releases) 下载源码压缩包，按[发布说明](releases.md)复核，解压后在包含 `package.json` 的目录运行最后一条命令。
+
+打开终端显示的本机 HTTP 地址。默认端口随机分配，服务只监听 `127.0.0.1`。停止时在终端按 `Ctrl+C`。Windows 也可双击根目录的 `RelaySignet.cmd`，它会查找本机 Node.js 并尝试打开默认浏览器。不要把本机服务放到公网反向代理后，也不要从站主提供的同名网页输入私人内容。
+
+<a id="editor"></a>
+
+## 1. 检查一段文字
+
+1. 保留默认示例，核对姓名、手机、地址和邮箱四个标记。切换「本地还原」观察原文，页面不会生成链接或运行工具。
+2. 选中一段没被识别的项目名，点击「遮盖选中文字」。可以撤销最后一次手动标记。原文编辑后旧范围会清除，请重新复核。
+3. 在「账号权限」选择真实产品和账号控制者，分别填写八项站方权限。更换产品或归属时，八项答案全部重置。
+4. 如需留存，选「加密保存」。使用至少 12 个字符的独立长口令，下载 `.rsafe` 文件。它只包含加密原文，不包含口令、自查结果和手动标记。丢失口令无法恢复。用「打开密文」可以在本机恢复并重新检查。
+
+只支持单段最多 32 KiB 的纯文本，按 UTF-8 字节计算。内置规则可能漏掉叙事中的人物、方言、谐音、拆分字符和多个字段拼成的身份线索。遇到身份依赖很强的内容，优先保留在本机或取消。
+
+## 2. 观察一次中转差异
+
+打开「回执实验室」，选择“展示同名，上游换模”和“代码”，点击「生成并核对回执」。先看模型四个标识，再看回答、费用和签名，三者不会相互抵消。换用“调试环境”，页面应在发送前停止，下载选项消失。
+
+成功后可另存合成回执和本机核对文件。在「离线验签」分别选择这两份文件。分享时请用「脱敏摘要」，它只保留固定枚举，不能代替签名证据。也可以下载仓库中的[公开样本](../examples/README.md)练习。
+
+<a id="guard"></a>
+
+## 3. 让聊天客户端只做本地检查
+
+在另一个交互式终端启动独立进程：
+
+```sh
+node bin/relaysignet.mjs guard
+```
+
+| 客户端设置 | 填写内容 |
+| --- | --- |
+| Base URL | 终端打印的 `http://127.0.0.1:端口/v1` |
+| API key | 本次终端显示的临时本地令牌。不要填真实上游密钥 |
+| 模型 | `relaysignet-local` |
+| 响应 | 关闭流式、工具、联网、文件、自动标题与失败后切换服务 |
+
+接口只接受带 Bearer 的本地非浏览器客户端。`GET /v1/models` 只列出本地检查器。`POST /v1/chat/completions` 使用以下子集：
+
+```json
+{
+  "model": "relaysignet-local",
+  "messages": [{"role": "user", "content": "联系人：林小满，邮箱 demo@example.invalid。"}],
+  "stream": false,
+  "store": false
+}
+```
+
+返回一条本地统计，例如“发现 2 处候选信息”。没有模型回答。`stream` 和 `store` 可省略，出现时只能为 `false`。消息最多 64 条，角色限 `system/developer/user/assistant`，内容只能为非空字符串。合并文本最多 32 KiB，请求体最多 64 KiB。附件、工具结果、其他模型和未支持字段整条拒绝。客户端若强制额外参数，会收到错误。
+
+自动化启动时可通过已有的本地秘密管理方式把 32–128 位随机 Base64URL 字符串放入进程环境变量 `RELAYSIGNET_LOCAL_TOKEN`，此时不会打印令牌。没有交互式终端又未提供令牌时拒绝启动。不要把令牌写进仓库、URL 或命令历史。
+
+**边界**　RelaySignet 只能约束发给它的调用。聊天软件自己的遥测、云同步、历史和备用线路仍需单独检查。如需最少的参与者，直接使用本地界面。
+
+<a id="cli"></a>
+
+## 4. 命令行和脚本
+
+```sh
+node bin/relaysignet.mjs --help
+node bin/relaysignet.mjs probe
+node bin/relaysignet.mjs list
+node bin/relaysignet.mjs demo --scenario overcharge --sample chinese --out my-ledger
+node bin/relaysignet.mjs verify my-ledger/lab.receipt.json --trust my-ledger/local.trust.json
+node bin/relaysignet.mjs share my-ledger/lab.receipt.json --trust my-ledger/local.trust.json
+node bin/relaysignet.mjs bench --rounds 1 --budget 50000
+```
+
+`--out` 创建新目录，已有路径拒绝覆盖。`--loopback` 让合成请求实际走两跳回环 HTTP，默认只在进程内交换。`serve` 和 `guard` 支持 `--port`，端口占用时停止。
+
+用 PowerShell 7 读取本地文件，例子只用公开样本：
+
+```powershell
+Get-Content -Raw -Encoding utf8 examples/text.txt | node bin/relaysignet.mjs scan
+Get-Content -Raw -Encoding utf8 examples/account.json | node bin/relaysignet.mjs account
+```
+
+在 POSIX shell 中使用标准输入：
+
+```sh
+node bin/relaysignet.mjs scan < examples/text.txt
+node bin/relaysignet.mjs account < examples/account.json
+```
+
+默认 `scan` 只返回候选计数和警告。`--preview` 会输出未被遮盖的原始片段，仅在自己控制的终端使用。真实文本不要写进命令行参数或共享终端日志。
+
+退出码 `0` 表示完成检查，`2` 表示输入拒绝、核验失败或启动错误。成功完成核验仍可能发现模型不符或多扣费用，自动化必须分别读取 `model`、`parameters`、`billing.status` 和 `behavior`。
+
+## 常见故障
+
+| 现象 | 处理 |
+| --- | --- |
+| 浏览器缺少 Ed25519 或 X25519 | 使用近期浏览器打开服务打印的回环地址，或使用 Node.js 24+ 命令行 |
+| Windows 中 npm 脚本提示找不到 node | 在 PowerShell 直接使用 `node bin/relaysignet.mjs serve`、`node --test` 和 `node scripts/check.mjs`，不用修改全局 PATH |
+| `OUTPUT_EXISTS` | 为新实验换一个空闲目录名。旧回执会保留 |
+| `POLICY_SIGNATURE` | 核对本机检查文件是否与这次实验配对，禁止直接接受陌生公钥 |
+| `NON_CANONICAL_JSON` | 使用原始下载文件。格式化和二次序列化可能改变编码 |
+| `CLOCK_MISMATCH` | 检查系统时间和文件来源，不要关闭时间校验 |
+| `AUTH_REQUIRED` | 检查临时令牌与当前 guard 进程是否匹配。浏览器请求不能访问该接口 |
+
+继续阅读 [基础问答](faq.md) · [权限字段](account.md) · [协议细节](protocol.md)

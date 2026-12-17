@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>RelaySignet · 本地隐私检查</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/relaysignet.svg">
+  <link rel="stylesheet" href="/web/style.css">
+  <script type="module" src="/web/app.mjs"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3 8.4 8 11 5-2.6 8-5.5 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.8-5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="5.5"/><path d="M12 12 21 3m-4 4 3 3m-5-1 2 2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 21V3h14v18l-3.5-2-3.5 2-3.5-2Z"/><path d="M9 7h6M9 11h6M9 15h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H5v20h14V8Zm0 0v6h6M9 13h6m-6 4h4"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4.2M12 16.7v.1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+  <symbol id="i-view" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M4 12h16M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-7 5-5 5 5"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="i-marker" viewBox="0 0 24 24"><path d="m15 3 6 6-10 10-6-6ZM5 13l-2 6 2 2 6-2m-1 2h11"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap bar">
+    <a href="#check" class="brand"><img src="/assets/relaysignet.svg" alt="" width="38" height="38">RelaySignet</a>
+    <nav aria-label="工作区">
+      <a href="#check" aria-current="page">发送前检查</a>
+      <a href="#account">账号权限</a>
+      <a href="#lab">回执实验室</a>
+      <a href="#verify">离线验签</a>
+    </nav>
+    <div class="status"><span class="led"></span>仅本机运行</div>
+    <button type="button" class="plain iconbtn" id="help-open" aria-label="使用帮助"><svg><use href="#i-question"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript>需启用本机 JavaScript 才能运行检查。页面没有外发功能。</noscript>
+  <div id="incompatible" hidden role="alert">此浏览器缺少所需的 Web Crypto 能力。请使用近期版本的 Edge、Chrome 或 Firefox，或运行本地命令行。</div>
+  <section id="check" class="page">
+    <div class="intro">
+      <div><p class="kicker">01 &nbsp; / &nbsp; LOCAL REVIEW</p>
+        <h1>发送前检查</h1><p>先检查文本中的身份线索，再确认谁能看到内容。</p></div>
+      <div class="actions">
+        <button class="plain" id="vault-open"><svg><use href="#i-up"/></svg>打开密文</button>
+        <button class="border" id="vault-save"><svg><use href="#i-lock"/></svg>加密保存</button>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="paper editor">
+        <div class="ed-head row">
+          <h2>原始文本</h2><span class="chip" id="sample-tag">虚构示例</span>
+          <div class="push actions">
+            <button class="plain" id="fill"><svg><use href="#i-file"/></svg>填入示例</button>
+            <button class="plain" id="clear"><svg><use href="#i-erase"/></svg>清空</button>
+          </div>
+        </div>
+        <textarea autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32768" id="draft" rows="6" aria-label="待检查的纯文本" placeholder="粘贴一段待检查的文字。仅在此设备处理，不会发送到模型。"></textarea>
+        <div class="ed-foot row">
+          <button id="mask" class="plain" title="选中原文中需要额外遮盖的部分"><svg><use href="#i-marker"/></svg>遮盖选中文字</button>
+          <button id="undo-mask" class="plain" hidden>撤销</button>
+          <small id="text-size" class="push"></small>
+        </div>
+        <div class="preview">
+          <div class="row">
+            <h2>替换预览</h2>
+            <span class="tally" id="hits" aria-live="polite"></span>
+            <button id="reveal" class="plain push" aria-pressed="false"><svg><use href="#i-view"/></svg><span>本地还原</span></button>
+          </div>
+          <div class="preview-text" id="output" dir="auto"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="footnote" id="advice">占位符仅用于本地预览，仍需人工检查上下文。</div>
+      </div>
+      <aside>
+        <div class="route">
+          <div class="row"><p class="kicker">本次路径</p><span class="push capsule">LOCAL ONLY</span></div>
+          <svg class="route-drawing" viewBox="0 0 312 92" role="img" aria-label="正文留在本机，通往中转站和上游的路径关闭">
+            <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M65 42h42m15 0h9m50 0h62" stroke-dasharray="3 6" stroke-width="1.4" opacity=".57"/>
+              <circle cx="43" cy="42" r="34" stroke-dasharray="1 4" opacity=".5"/>
+              <circle cx="43" cy="42" r="27" stroke-width="1.3"/>
+              <g stroke-width="1.7"><rect x="29" y="30" width="28" height="19" rx="2"/><path d="M38 55h10m-5 0v-6m-6-10 4 4 7-8"/></g>
+              <g transform="translate(101 42)" stroke="#f4b388" stroke-width="1.6"><circle r="9"/><path d="m-6 6 12-12"/></g>
+              <g opacity=".58" stroke-width="1.5">
+                <rect x="142" y="28" width="28" height="12" rx="2"/><rect x="142" y="44" width="28" height="12" rx="2"/>
+                <path d="M147 34h3m-3 16h3m9-16h6m-6 16h6"/>
+                <path d="m269 24 16 9v18l-16 9-16-9V33Zm0 18 16-9m-16 9-16-9m16 9v18m-8-31 15 9"/>
+              </g>
+            </g>
+          </svg>
+          <div class="route-label"><span>本机</span><span>中转站</span><span>上游服务</span></div>
+          <div class="route-caption"><h2>正文留在本机</h2><p>私密外发已关闭。此页只做本地检查，不会向中转站或模型服务提交正文。</p></div>
+        </div>
+        <div class="paper readout">
+          <div class="row"><h2>访问风险</h2><a class="push inline-link" href="#account">逐项核查<svg><use href="#i-arrow"/></svg></a></div>
+          <dl id="account-glance"></dl>
+          <p class="aside-note" id="risk-note"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="account" class="page" hidden>
+    <div class="intro"><div><p class="kicker">02 &nbsp; / &nbsp; ACCOUNT ACCESS</p>
+      <h1>账号权限</h1><p>按真实上游账号核查。无需输入用户名、密码或 API 密钥。</p></div>
+      <button class="border" id="reset-account">重置自查</button>
+    </div>
+    <div class="columns">
+      <div class="paper pad">
+        <div class="dual">
+          <label>上游产品<select id="product"></select></label>
+          <label>账号控制权<select id="owner"></select></label>
+        </div>
+        <p id="product-note" class="note"></p>
+        <div class="row"><h2>站方能否访问</h2><small class="push">共 8 项</small></div>
+        <div id="rights"></div>
+      </div>
+      <aside>
+        <div class="paper pad">
+          <p class="kicker">隐私判断</p>
+          <h2 class="big" id="account-status" aria-live="polite"></h2>
+          <p id="account-reason"></p><dl id="access-details"></dl>
+          <a class="button solid wide" href="#check">返回发送前检查<svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="paper pad reading"><h2>什么能作为证据？</h2>
+          <p>需要与本次账号绑定、可独立核验的权限证明。截图、自动删聊、关闭训练或一次没有找到记录，都不足以排除回看。</p>
+          <p>自查只在此标签页有效。模型和计费结果不会改变这项判断。</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="lab" class="page" hidden>
+    <div class="intro"><div><p class="kicker">03 &nbsp; / &nbsp; SYNTHETIC LAB</p>
+      <h1>回执实验室</h1><p>使用内置合成题模拟中转。不会读取编辑框、调用外部服务或使用订阅额度。</p></div>
+      <span class="limited">软件模拟 · 无真实硬件证明</span></div>
+    <div class="columns reverse">
+      <aside>
+        <div class="paper pad stack">
+          <h2>单次实验</h2>
+          <label>中转场景<select id="scenario"></select></label>
+          <label>固定样本<select id="sample"></select></label>
+          <button class="solid wide" id="run"><svg><use href="#i-run"/></svg>生成并核对回执</button>
+        </div>
+        <div class="paper pad stack">
+          <h2>五项对照</h2><p>按代码、推理、中文、长上下文和工具格式逐项检查。每题预留 8,192 模拟微美元。</p>
+          <label>模拟预算上限（微美元）<input id="budget" type="number" min="0" max="10000000" value="50000"></label>
+          <label>对照条件<select id="control"><option value="normal">基线</option><option value="alias">展示同名，上游换模</option><option value="wrong-answer">回答偏离参考</option></select></label>
+          <button class="border wide" id="bench">运行对照</button>
+        </div>
+      </aside>
+      <div>
+        <div class="paper pad" id="lab-result" aria-live="polite"></div>
+        <div class="actions exports" id="downloads" hidden>
+          <button class="border" id="save-receipt"><svg><use href="#i-download"/></svg>合成回执</button>
+          <button class="border" id="save-trust"><svg><use href="#i-key"/></svg>本机核对文件</button>
+          <button class="plain" id="save-report">脱敏摘要</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="verify" class="page" hidden>
+    <div class="intro"><div><p class="kicker">04 &nbsp; / &nbsp; OFFLINE VERIFICATION</p>
+      <h1>离线验签</h1><p>请使用本机原先保存的核对文件。拒绝仅凭回执附带的公钥建立信任。</p></div></div>
+    <div class="columns reverse">
+      <aside>
+        <div class="paper pad stack">
+          <h2>选择两个文件</h2>
+          <label>合成回执 · receipt.json<input id="receipt-file" type="file" accept=".json"></label>
+          <label>本机核对文件 · trust.json<input id="trust-file" type="file" accept=".json"></label>
+          <button class="solid wide" id="verify-run"><svg><use href="#i-check"/></svg>开始验签</button>
+        </div>
+        <div class="paper pad reading"><h2>验签的范围</h2>
+          <p>核对签名、策略、会话、请求、分片与结算关联。按本机记录的接收时间检查证明有效期。</p>
+          <p>不联网刷新撤销状态。若两份文件都来自他人，只能验证它们相互一致。</p></div>
+      </aside>
+      <div><div class="paper pad" id="verify-result" aria-live="polite"></div>
+        <button id="share-report" class="border exports" hidden>下载脱敏摘要</button></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>RelaySignet <span id="version"></span></span><span>本地处理 · 无云端同步 · 不自动保存</span></footer>
+
+<dialog id="vault-dialog">
+  <form id="vault-form" autocomplete="off" class="stack">
+    <div class="row"><h2 id="vault-title">本地加密保存</h2><button type="button" class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+    <p id="vault-description"></p>
+    <label id="vault-file-label">加密文件<input id="vault-file" type="file" accept=".rsafe"></label>
+    <label>口令（至少 12 个字符）<input type="password" required minlength="12" maxlength="1024" id="password" autocomplete="new-password"></label>
+    <label id="repeat-label">再次输入口令<input type="password" id="password-repeat" autocomplete="new-password"></label>
+    <p id="vault-error" role="alert" hidden></p>
+    <button type="submit" class="solid wide" id="vault-submit">保存</button>
+  </form>
+</dialog>
+<dialog id="help-dialog">
+  <div class="row"><h2>关于本次检查</h2><button class="plain iconbtn push" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <div class="reading help">
+    <h3>谁能看到我输入的文字？</h3><p>内容在当前浏览器处理。此页只加载本机静态资源。设备管理员、浏览器扩展、输入法和屏幕录制仍可能读到文字。请使用自己信任的设备。</p>
+    <h3>没有检测结果就能安全外发吗？</h3><p>规则会漏掉身份线索，尤其是自述、项目名和组合信息。可以选中文本手动遮盖，或直接清空。原文发生变化时会清除手动范围。</p>
+    <h3>为什么看不到发送按钮？</h3><p>当前版本只做本地检查和合成实验。站方的账号找回、历史、文件、导出和组织权限均需单独核查，模拟回执不会解锁外发。</p>
+    <h3>怎样试一次模型核对？</h3><p>打开回执实验室，选择“展示同名，上游换模”。对照请求、发送、上游返回和界面四个标识。即使答案与参考相同，模型标识也可能不同。</p>
+    <h3>如何保存？</h3><p>只有明确选择加密保存，才会下载包含原文的加密文件。请保管口令。回执实验室的下载只含合成数据，分享请优先使用脱敏摘要。</p>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

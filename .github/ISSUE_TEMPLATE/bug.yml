@@ -1,0 +1,25 @@
+name: 使用问题与合成复现
+description: 仅限非敏感问题。安全问题请走私密报告。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "请勿附真实对话、令牌、日志、私人回执或核对文件。安全问题请走 [私密报告](https://github.com/ehu66666y/RelaySignet/security/advisories/new)。"
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本、平台和运行时
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 使用内置场景或虚构数据的复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期与实际结果（只提供错误码或脱敏摘要）
+    validations:
+      required: true

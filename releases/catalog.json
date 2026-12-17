@@ -1,0 +1,19 @@
+{
+  "format": "relaysignet.catalog.v1",
+  "latest": "0.1.0",
+  "minimumLabRevision": 1,
+  "productionRoots": [],
+  "approvedProductionMeasurements": [],
+  "revokedVersions": [],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-17",
+      "scope": "local-and-synthetic",
+      "protocol": "relaysignet.lab.v1",
+      "privateIngress": false,
+      "hardwareVerified": false,
+      "mpcTls": false
+    }
+  ]
+}

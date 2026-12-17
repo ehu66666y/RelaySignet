@@ -1,0 +1,20 @@
+# The public tree never needs local evidence, private keys or development captures.
+.research/
+.local/
+.artifacts/
+.cache/
+coverage/
+dist/
+node_modules/
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.log
+*.rsafe
+*.receipt.json
+*.trust.json
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

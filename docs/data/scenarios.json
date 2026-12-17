@@ -1,0 +1,214 @@
+{
+  "version": "0.1.0",
+  "corpusVersion": "rs-mini-2026-12-17.1",
+  "measuredUtc": "2026-12-17T01:02:59.955Z",
+  "runtime": "v24.19.0",
+  "sample": "code",
+  "rows": [
+    {
+      "scenario": "normal",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "match",
+      "behavior": "match",
+      "billing": "match",
+      "changed": []
+    },
+    {
+      "scenario": "alias",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "different",
+      "parameters": "different",
+      "behavior": "match",
+      "billing": "match",
+      "changed": [
+        "model"
+      ]
+    },
+    {
+      "scenario": "inject",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "different",
+      "behavior": "match",
+      "billing": "match",
+      "changed": [
+        "system",
+        "context"
+      ]
+    },
+    {
+      "scenario": "shorten",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "different",
+      "behavior": "match",
+      "billing": "match",
+      "changed": [
+        "shortened",
+        "context"
+      ]
+    },
+    {
+      "scenario": "downgrade",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "different",
+      "behavior": "match",
+      "billing": "match",
+      "changed": [
+        "reasoning"
+      ]
+    },
+    {
+      "scenario": "overcharge",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "match",
+      "behavior": "match",
+      "billing": "over",
+      "changed": []
+    },
+    {
+      "scenario": "missing-usage",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "match",
+      "behavior": "match",
+      "billing": "unknown",
+      "changed": []
+    },
+    {
+      "scenario": "missing-debit",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "match",
+      "behavior": "match",
+      "billing": "unknown",
+      "changed": []
+    },
+    {
+      "scenario": "missing-model",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "unknown",
+      "parameters": "match",
+      "behavior": "match",
+      "billing": "match",
+      "changed": []
+    },
+    {
+      "scenario": "wrong-answer",
+      "sealedRequests": 1,
+      "result": "verified",
+      "model": "match",
+      "parameters": "match",
+      "behavior": "different",
+      "billing": "match",
+      "changed": []
+    },
+    {
+      "scenario": "wrong-route",
+      "sealedRequests": 1,
+      "result": "ROUTE_MISMATCH"
+    },
+    {
+      "scenario": "no-hardware",
+      "sealedRequests": 0,
+      "result": "NO_ISOLATION"
+    },
+    {
+      "scenario": "capacity",
+      "sealedRequests": 0,
+      "result": "NO_CAPACITY"
+    },
+    {
+      "scenario": "debug",
+      "sealedRequests": 0,
+      "result": "DEBUG_OR_WRONG_PLATFORM"
+    },
+    {
+      "scenario": "expired",
+      "sealedRequests": 0,
+      "result": "ATTESTATION_EXPIRED"
+    },
+    {
+      "scenario": "revoked",
+      "sealedRequests": 0,
+      "result": "REVOKED"
+    },
+    {
+      "scenario": "old-policy",
+      "sealedRequests": 0,
+      "result": "POLICY_ROLLBACK"
+    },
+    {
+      "scenario": "wrong-key",
+      "sealedRequests": 0,
+      "result": "KEY_BINDING"
+    },
+    {
+      "scenario": "wrong-nonce",
+      "sealedRequests": 0,
+      "result": "CHALLENGE_MISMATCH"
+    },
+    {
+      "scenario": "unknown-module",
+      "sealedRequests": 0,
+      "result": "MEASUREMENT_MISMATCH"
+    },
+    {
+      "scenario": "unknown-field",
+      "sealedRequests": 0,
+      "result": "UNSUPPORTED_FIELD"
+    },
+    {
+      "scenario": "node-switch",
+      "sealedRequests": 0,
+      "result": "KEY_BINDING"
+    },
+    {
+      "scenario": "upstream-error",
+      "sealedRequests": 1,
+      "result": "UPSTREAM_REJECTED"
+    },
+    {
+      "scenario": "tool-output",
+      "sealedRequests": 1,
+      "result": "UPSTREAM_REJECTED"
+    },
+    {
+      "scenario": "damaged-stream",
+      "sealedRequests": 1,
+      "result": "FRAME_REJECTED"
+    },
+    {
+      "scenario": "truncated",
+      "sealedRequests": 1,
+      "result": "STREAM_INCOMPLETE"
+    },
+    {
+      "scenario": "replay",
+      "sealedRequests": 1,
+      "result": "FRAME_REJECTED"
+    },
+    {
+      "scenario": "bad-signature",
+      "sealedRequests": 1,
+      "result": "RECEIPT_SIGNATURE"
+    },
+    {
+      "scenario": "wrong-request",
+      "sealedRequests": 1,
+      "result": "REQUEST_MISMATCH"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "product": "chatgpt",
+  "owner": "station",
+  "access": {
+    "recovery": "exposed",
+    "sessions": "unknown",
+    "admin": "unknown",
+    "history": "declared",
+    "files": "unknown",
+    "exports": "unknown",
+    "logs": "unknown",
+    "cloud": "unknown"
+  }
+}

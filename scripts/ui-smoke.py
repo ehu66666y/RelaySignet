@@ -1,0 +1,166 @@
+"""Optional end-to-end checks. Requires existing Python Playwright and a browser.
+Only launch the checked-out local app, using a temporary clean browser profile.
+"""
+from pathlib import Path
+import json
+import os
+import subprocess
+import tempfile
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def save(page, button, path):
+    with page.expect_download() as info:
+        page.locator(button).click()
+    info.value.save_as(path)
+
+
+def check_layout(page):
+    for width in (320, 390, 768, 912, 1280, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
+    page.set_viewport_size({"width": 1320, "height": 900})
+
+
+def run(browser, url, tmp):
+    page = browser.new_page(accept_downloads=True, viewport={"width": 1320, "height": 900})
+    page.set_default_timeout(7000)
+    requests = []
+    errors = []
+    foreign = []
+
+    def intercept(route):
+        req = route.request
+        if not req.url.startswith(url + "/") or req.method != "GET" or urlparse(req.url).query:
+            foreign.append(req.method)
+            return route.abort()
+        requests.append(urlparse(req.url).path)
+        return route.continue_()
+
+    page.route("**/*", intercept)
+    page.on("pageerror", lambda e: errors.append(type(e).__name__))
+    page.on("console", lambda m: errors.append(m.type) if m.type == "error" else None)
+    page.goto(url, wait_until="networkidle")
+    expect(page.locator("#incompatible")).to_be_hidden()
+    expect(page.locator("#hits")).to_contain_text("4 处")
+    check_layout(page)
+    after_load = list(requests)
+
+    draft = page.locator("#draft")
+    original = '姓名：林知夏，电话 13800000000。 <a href="https://example.invalid/">SAMPLE-ONLY</a>'
+    draft.fill(original)
+    expect(page.locator("#hits")).to_contain_text("2 处")
+    assert "林知夏" not in page.locator("#output").inner_text()
+    expect(page.locator("#output a")).to_have_count(0)
+    page.locator("#reveal").click()
+    assert page.locator("#output").inner_text() == original
+    expect(page.locator("#output a")).to_have_count(0)
+    draft.evaluate("(t) => t.setSelectionRange(t.value.indexOf('SAMPLE'), t.value.indexOf('SAMPLE')+11)")
+    page.locator("#mask").click()
+    assert "SAMPLE-ONLY" not in page.locator("#output").inner_text()
+    page.locator("#undo-mask").click()
+    expect(page.locator("#output")).to_contain_text("SAMPLE-ONLY")
+    page.locator("#help-open").click()
+    expect(page.locator("#help-dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+
+    page.locator("#vault-save").click()
+    secret = "synthetic-only-password"
+    page.locator("#password").fill(secret)
+    page.locator("#password-repeat").fill(secret)
+    vault = tmp / "local.rsafe"
+    save(page, "#vault-submit", vault)
+    assert "SAMPLE-ONLY" not in vault.read_text()
+    page.locator("#clear").click()
+    expect(draft).to_have_value("")
+    page.locator("#vault-open").click()
+    page.locator("#vault-file").set_input_files(vault)
+    page.locator("#password").fill(secret + "-wrong")
+    page.locator("#vault-submit").click()
+    expect(page.locator("#vault-error")).to_be_visible()
+    expect(draft).to_have_value("")
+    page.locator("#password").fill(secret)
+    page.locator("#vault-submit").click()
+    expect(draft).to_have_value(original)
+    assert requests == after_load, "editor or vault unexpectedly requested a resource"
+
+    page.locator('nav a[href="#account"]').click()
+    page.locator("#owner").select_option("station")
+    expect(page.locator("#account-status")).to_contain_text("风险")
+    page.locator("#owner").select_option("user")
+    page.locator("#product").select_option("api")
+    for item in page.locator("#rights select").all():
+        item.select_option("declared")
+    expect(page.locator("#account-status")).to_contain_text("自查")
+    page.locator("#access-exports").select_option("exposed")
+    expect(page.locator("#account-status")).to_contain_text("风险")
+    check_layout(page)
+    page.locator('nav a[href="#check"]').click()
+    expect(page.locator("#account-glance")).to_contain_text("风险")
+
+    page.locator('nav a[href="#lab"]').click()
+    page.locator("#scenario").select_option("debug")
+    page.locator("#run").click()
+    expect(page.locator("#lab-result")).to_contain_text("未生成请求密文")
+    expect(page.locator("#downloads")).to_be_hidden()
+    page.locator("#scenario").select_option("alias")
+    page.locator("#run").click()
+    expect(page.locator("#lab-result")).to_contain_text("上游模型标识不同")
+    check_layout(page)
+    receipt, trust, report = [tmp / name for name in ("lab.receipt.json", "local.trust.json", "report.json")]
+    for button, path in [("#save-receipt", receipt), ("#save-trust", trust), ("#save-report", report)]:
+        save(page, button, path)
+        assert "SAMPLE-ONLY" not in path.read_text()
+    summary = json.loads(report.read_text())
+    assert summary["model"] == "different" and "id" not in summary
+    checked = subprocess.run(["node", "bin/relaysignet.mjs", "verify", str(receipt), "--trust", str(trust)],
+                             cwd=ROOT, check=True, capture_output=True, timeout=10)
+    assert json.loads(checked.stdout)["signature"] == "valid"
+    page.locator("#budget").fill("0")
+    page.locator("#bench").click()
+    expect(page.locator("#lab-result")).to_contain_text("预算不足")
+    page.locator("#budget").fill("50000")
+    page.locator("#bench").click()
+    expect(page.locator("#lab-result")).to_contain_text("5 / 5")
+
+    page.locator('nav a[href="#verify"]').click()
+    page.locator("#receipt-file").set_input_files(receipt)
+    page.locator("#trust-file").set_input_files(trust)
+    page.locator("#verify-run").click()
+    expect(page.locator("#verify-result")).to_contain_text("上游模型标识不同")
+    check_layout(page)
+    bad = tmp / "bad.json"
+    bad.write_text(receipt.read_text().replace("rs-text-small", "rs-text-other"))
+    page.locator("#receipt-file").set_input_files(bad)
+    page.locator("#verify-run").click()
+    expect(page.locator("#verify-result")).to_contain_text("回执签名无效")
+    expect(page.locator("#share-report")).to_be_hidden()
+    page.locator('nav a[href="#check"]').click()
+    page.reload(wait_until="networkidle")
+    assert "SAMPLE-ONLY" not in draft.input_value()
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+    assert not foreign and not errors, (foreign, errors)
+    print("PASS: 4 views / 6 widths / local mask / encrypted vault / offline interoperability / no external page requests")
+
+
+if __name__ == "__main__":
+    proc = subprocess.Popen(["node", "bin/relaysignet.mjs", "serve"], cwd=ROOT, stdout=subprocess.PIPE)
+    try:
+        address = proc.stdout.readline().decode().strip().split()[-1]
+        assert address.startswith("http://127.0.0.1:")
+        with tempfile.TemporaryDirectory(prefix="relaysignet-ui-") as directory, sync_playwright() as pw:
+            options = {"headless": True, "args": ["--disable-background-networking", "--disable-sync"]}
+            if os.environ.get("RS_BROWSER"):
+                options["executable_path"] = os.environ["RS_BROWSER"]
+            instance = pw.chromium.launch(**options)
+            try:
+                run(instance, address, Path(directory))
+            finally:
+                instance.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)

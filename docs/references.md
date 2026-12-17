@@ -1,0 +1,40 @@
+[首页](../README.md) / [完整文档](README.md) / 设计来源与致谢
+
+# 采用了哪些思路
+
+资料核对日期为 2026-12-17。以下按“借鉴点 → 本仓库的实现 → 尚未集成”区分。项目自己编写了程序、示例、题库、SVG 标志与架构图。没有打包其他中转项目的实现代码、模型权重或上游凭据。名称和链接用于指明来源，不代表合作或安全背书。
+
+## 网关实现与实际服务
+
+| 来源 | 借鉴与落点 | 尚未集成 |
+| --- | --- | --- |
+| [Sub2API](https://github.com/Wei-Shaw/sub2api) | 把账号调度、请求转换、上游原始字段和用量记录拆开观察。由出站插件的职责边界推导独立密文入口 | 没有加载其插件、账号或订阅 |
+| [New API](https://github.com/QuantumNous/new-api) | 以渠道映射、条件提示和参数覆盖为线索设计 `alias`、`inject`、`downgrade`，用独立报价与结算再核对 | 没有接入其真实数据库和计费引擎 |
+| [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) | 把协议翻译前后的模型、消息和流式事件分开核查 | 没有实现订阅凭据获取或账号池运营 |
+| [LiteLLM](https://github.com/BerriAI/litellm) | 将钩子、服务路由和计量列为不同审查位置，约束普通宿主只看固定字段 | 没有代理生产模型 |
+| [OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection) | 参考实际网关如何说明提供方选择、数据策略与计费字段 | 只查公开文档，未调用服务 |
+
+[真实源码位置与可复现实验](relay-internals.md)
+
+## 隐私、证明与验签
+
+| 来源 | 采用的思路 | 在本项目中的范围 |
+| --- | --- | --- |
+| [Microsoft Presidio](https://github.com/microsoft/presidio) | 检测候选位置和变换文本分别处理，保留人工复核 | 自编本地规则与区间合并，没有引入 NLP 模型或 Presidio 运行库 |
+| [Confidential Containers Trustee](https://github.com/confidential-containers/trustee) | 把证据验证、策略判断和受控能力释放分开 | 仅模拟签名和固定策略，无真实硬件密钥分发 |
+| [AWS Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/verify-root.html) | 独立随机挑战、度量和本次通信公钥关联 | 采用本机模拟证据格式，无 AWS 证书认证能力 |
+| [Apple Private Cloud Compute](https://security.apple.com/blog/private-cloud-compute/) | 让外部检查发布构建与安全边界 | 公布源码和验证路径，未建设生产透明日志 |
+| [proof-of-observation](https://github.com/focuxdot/proof-of-observation) | 将观测完整性与内容保密分开陈述 | 自有回执结构与签名验证，不兼容其原生证明格式 |
+| [Sigstore Cosign](https://github.com/sigstore/cosign) | 在可信公钥或指纹约束下离线验证对象，避免无条件信任包内公钥 | 独立签名格式，不使用 Fulcio、Rekor 或 Cosign 服务 |
+| [Routstr confidential](https://github.com/jooray/routstr-confidential) | 参考按上游逐项列兼容性、公开未完成测试与安全假设的方式 | 仅[研究对照](research.md)，未集成 MPC-TLS |
+| [DFA 预印本](https://arxiv.org/abs/2610.37086) | 将跨请求的行为证据与单次调用的来源证明分开 | 只做固定合成对照，未复现论文统计方法 |
+
+## 首页与工程组织
+
+[Portkey Gateway](https://github.com/Portkey-AI/gateway) 的短路径上手、[Trustee](https://github.com/confidential-containers/trustee) 的组件与架构说明、[Cosign](https://github.com/sigstore/cosign) 的独立验签示例、[proof-of-observation](https://github.com/focuxdot/proof-of-observation) 的能力限制说明，分别启发了首页导航、架构图、可运行样本和信任边界的组织方式。
+
+技术基础使用 [Node.js Web Crypto](https://nodejs.org/api/webcrypto.html)、[Ed25519](https://www.rfc-editor.org/rfc/rfc8032.html)、[X25519](https://www.rfc-editor.org/rfc/rfc7748.html)、[HKDF](https://www.rfc-editor.org/rfc/rfc5869.html) 和受限的 [JSON 规范化思路](https://www.rfc-editor.org/rfc/rfc8785.html)。真实账号政策的官方出处集中在[账号权限](account.md)中。
+
+## 怎样整合
+
+用户端保留一套本地检查与权限判断。中转入口只接收密文帧，工作区集中处理转换、上游连接与计量证据，核验器用原有信任锚输出分开的结论。后续替换模拟证明和合成上游时，不能增加让站方选择弱保护的路径。外部代码若在未来引入，需另行记录具体版本、许可证、改动及分发义务。

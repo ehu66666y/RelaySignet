@@ -1,0 +1,33 @@
+[返回项目首页](../README.md) · [English](../README.en.md)
+
+# RelaySignet 文档
+
+**第一次使用**　先读[三分钟上手](quickstart.md)。如果只想知道“我的对话会不会被站主看到”，直接看[基础问答](faq.md)和[账号回看风险](account.md)。
+
+| 你的问题 | 入口 | 能在这里找到什么 |
+| --- | --- | --- |
+| 如何安装、接入本地聊天工具 | [使用指南](quickstart.md) | 图形界面、自查清单、回环接口、命令行 |
+| 名词和能力边界怎么理解 | [基础问答](faq.md) | 中转、TLS、TEE、回执、费用、模型验真的限制 |
+| 登录官方账号后还能看见什么 | [账号权限](account.md) | 自有号与共享号，网页、代码工具、云任务和商业 API |
+| 站主有最高权限时还剩哪些风险 | [威胁模型](threat-model.md) | 保护对象、可见信息、信任假设和残留风险 |
+| 真实网关在哪里解密、扣费 | [四个开源项目加一个运营网关](relay-internals.md) | 固定提交、具体文件和行号、对应实验 |
+| 如何避免在普通宿主接触明文 | [系统架构](architecture.md) | 控制数据、正文、策略、握手、回程 |
+| 如何独立复核一次调用 | [协议与字段](protocol.md) · [样本](../examples/README.md) | 密钥、时间、流式完整性、单价与差额 |
+| 站方应如何适配 | [接入契约](operator.md) | 容量、独立入口、错误和重试、试点验收 |
+| 如何判断质量是否稳定 | [测试资料与方法](evaluation.md) | 题源、预算、统计口径和对照限制 |
+| 已实际测过什么 | [验证记录](validation.md) | 自动化、桌面浏览器、合成场景及未测范围 |
+| 如何复核发布物 | [发布与撤销](releases.md) | 指纹、离线校验、策略和版本状态 |
+| 下一阶段有哪些门槛 | [路线图](roadmap.md) · [硬件与 MPC-TLS 研究](research.md) | 需要谁配合、验证证据与退出条件 |
+| 设计受哪些项目启发 | [设计来源与致谢](references.md) | 参考思路、实际实现和未集成项 |
+
+## 源码入口
+
+| 模块 | 关键代码 |
+| --- | --- |
+| 本地检查 | [编辑器](../web/editor.mjs) · [候选识别](../src/core/privacy.mjs) · [加密保存](../src/core/vault.mjs) |
+| 权限决策 | [账号检查](../src/core/account.mjs) · [固定策略](../src/protocol/policy.mjs) |
+| 合成中转 | [客户端](../src/lab/run.mjs) · [宿主](../src/lab/station.mjs) · [模拟工作区](../src/lab/worker.mjs) · [合成上游](../src/lab/upstream.mjs) |
+| 复核 | [传输加密](../src/protocol/crypto.mjs) · [回执](../src/protocol/receipt.mjs) · [账务](../src/core/billing.mjs) |
+| 实测 | [本地接口](../test/local.test.mjs) · [策略与回执](../test/protocol.test.mjs) · [隐私](../test/privacy.test.mjs) · [浏览器](../scripts/ui-smoke.py) |
+
+发现隐私问题时请先阅读[安全报告方式](../SECURITY.md)，公开讨论只用合成内容。
